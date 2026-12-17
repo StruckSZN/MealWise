@@ -68,7 +68,7 @@ select public.save_recipe(
  null, :'alpha_household_id'::uuid, 'Peanut noodle bowl', 'Incompatible test recipe.',
  null, null, 10, 15, 2, 'Cook noodles and stir through peanut butter.',
  array['gluten-free','high-protein']::text[],
- '[{"name":"Rice noodles","quantity":"200","unit":"g"},{"name":"Peanut butter","quantity":"2","unit":"tbsp"}]'::jsonb
+ '[{"name":"Rice noodles","quantity":"200","unit":"g"},{"name":"Peanuts","quantity":"2","unit":"tbsp"}]'::jsonb
 ) as unsafe_recipe_id \gset
 select set_config('test.safe_recipe_id', :'safe_recipe_id', false);
 select set_config('test.unsafe_recipe_id', :'unsafe_recipe_id', false);
