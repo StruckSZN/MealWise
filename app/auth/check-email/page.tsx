@@ -1,0 +1,2 @@
+import Link from "next/link";
+export default function CheckEmailPage(){return <main className="auth-page"><div className="auth-card"><Link href="/" className="auth-brand">Meal<span>Wise</span></Link><p className="eyebrow">ONE LAST STEP</p><h1 className="auth-title">Check your inbox.</h1><p className="auth-description">Use the confirmation link in your email to activate your MealWise account. Then sign in and create your household.</p><Link className="primary auth-link-button" href="/login">Return to sign in</Link></div></main>;}

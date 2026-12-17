@@ -1,0 +1,2 @@
+import {createServerClient} from "@supabase/ssr";import {cookies} from "next/headers";import {getSupabasePublicEnv} from "./env";
+export async function createSupabaseServerClient(){const env=getSupabasePublicEnv();if(!env)return null;const store=await cookies();return createServerClient(env.url,env.anonKey,{cookies:{getAll(){return store.getAll();},setAll(items){try{items.forEach(({name,value,options})=>store.set(name,value,options));}catch{/* Server Components cannot write cookies; proxy handles refresh. */}}}});}

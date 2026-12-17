@@ -2,39 +2,39 @@
 
 ## Product decisions
 - Audience: general households and fitness/nutrition-focused users.
-- Launch business model: free. No payment gates or subscription entitlements in v1.
+- Launch model: free; no payment gates or subscription entitlements in v1.
 - Platforms: responsive web and installable PWA first; native iOS/Android clients later.
-- Household is the primary collaboration boundary. Users have individual accounts and join households.
+- Household is the collaboration and data-ownership boundary.
 
 ## Stack
 - Next.js App Router, React, TypeScript.
-- Tailwind CSS and accessible component primitives.
-- Supabase Auth, PostgreSQL, Storage.
-- Row Level Security (RLS) for tenant isolation.
+- Tailwind CSS and accessible UI primitives.
+- Supabase Auth, PostgreSQL, Storage and Row Level Security.
 - Expo / React Native for native clients when core workflows stabilize.
 
-## Non-negotiable design constraints
-1. UI components never query database tables directly.
-2. Every household-owned row is secured by household membership RLS, directly or through a parent relation.
-3. Allergies are hard exclusions. Ranking and AI must never override allergy constraints.
-4. Nutrition is labeled estimated unless ingredient quantities and trusted nutrition data support a reliable calculation.
-5. Recipe imports preserve source attribution and URL; verify commercial-use terms before public release.
-6. Grocery math is deterministic. Scale quantities by servings; convert units only when safe; never guess a conversion.
-7. Do not add subscription/paywall logic to v1.
+## Security and product constraints
+1. UI components do not query database tables directly.
+2. Every household-owned record is protected by membership RLS.
+3. Allergies are hard exclusions; AI must never override them.
+4. Nutrition values are labeled estimated unless quantities and trusted data support accuracy.
+5. Recipe imports preserve attribution and source URL; verify source terms before launch.
+6. Grocery calculations are deterministic; never guess unsafe unit conversions.
+7. Never expose service-role credentials in browser code or source control.
 
-## Migration
-- Keep the original WinForms project untouched.
-- Rebuild in this repository.
-- Map legacy SQL Server data to PostgreSQL UUID records only after reviewed export and dry run.
-- Preserve legacy source IDs where available for deduplication.
+## Implemented foundation
+- Supabase SSR/browser client factories and session refresh proxy.
+- Email/password account flows and email confirmation callback.
+- Atomic household creation with owner membership.
+- Initial RLS-protected profiles, households, household members, recipes, recipe ingredients, meal plans and meal plan items.
 
-## Milestones
-1. Foundation: design system, authentication, household onboarding, RLS policies and tests.
-2. Core workflows: recipe CRUD/import, ingredients, weekly meal planning.
-3. Household operations: pantry, expiration/low-stock, shared shopping list.
-4. Personalization: dietary profile, nutrition provider, deterministic recommendations.
-5. Intelligence: AI-assisted plans with server-side constraint validation and user review.
-6. Release: PWA/offline strategy, accessibility, security review, observability, backups, privacy policy, terms, source licensing and native-app planning.
+## Next milestones
+1. Apply and test the database migration; verify auth and RLS with two separate test households.
+2. Build recipe CRUD and ingredient editor.
+3. Replace sample planner with database-backed plans and meal slots.
+4. Add pantry, expiration and shopping-list workflows.
+5. Add household invitations and member management.
+6. Add nutrition integrations and AI-assisted planning with server-side constraint validation.
+7. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
 
-## Current status
-The first dashboard is a visual prototype using sample data. Authentication, persistence, API integrations and live calculations are not connected yet. Treat migrations as a starting point requiring review and testing before production.
+## Current limitation
+The dashboard still uses sample data. Authentication and household persistence require a configured Supabase project and the migration to be applied. No live database/RLS test has been run in this environment.

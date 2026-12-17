@@ -1,0 +1,4 @@
+"use client";
+import {useActionState} from "react";import {createHouseholdAction} from "@/app/onboarding/actions";import type {ActionState} from "@/lib/types/actions";
+const initial:ActionState={};
+export default function HouseholdForm(){const[state,formAction,pending]=useActionState(createHouseholdAction,initial);return <form action={formAction} className="auth-form"><label>Household name<input name="name" required maxLength={80} placeholder="The Morgan household" autoComplete="organization"/></label><p className="field-hint">You can invite other household members after setup.</p>{state.error&&<p className="form-error" role="alert">{state.error}</p>}<button className="primary auth-submit" disabled={pending} type="submit">{pending?"Creating household…":"Create household"}</button></form>;}

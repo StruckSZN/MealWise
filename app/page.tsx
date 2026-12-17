@@ -1,2 +1,2 @@
-import Dashboard from "@/components/dashboard";
-export default function HomePage() { return <Dashboard />; }
+import {redirect} from "next/navigation";import Dashboard from "@/components/dashboard";import SetupNotice from "@/components/setup-notice";import {createSupabaseServerClient} from "@/lib/supabase/server";
+export default async function HomePage(){const supabase=await createSupabaseServerClient();if(!supabase)return <SetupNotice/>;const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const{data:membership}=await supabase.from("household_members").select("household_id").eq("user_id",user.id).limit(1).maybeSingle();if(!membership)redirect("/onboarding");const{data:household}=await supabase.from("households").select("name").eq("id",membership.household_id).single();return <Dashboard householdName={household?.name??"Your household"} email={user.email??""}/>;}
