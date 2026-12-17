@@ -13,7 +13,8 @@
 - Expo / React Native for native clients when core workflows stabilize.
 
 ## Implemented
-- Supabase authentication, password recovery and household onboarding.
+- Supabase authentication, email confirmation, password recovery and household onboarding.
+- Owner/admin-issued household invitation links, with seven-day expiry, single-use acceptance, revocation, hashed token storage and confirmed-email matching.
 - Household-scoped recipe create/edit/delete and transactional ingredient writes.
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
@@ -21,26 +22,28 @@
 - Household-wide dietary patterns, allergy exclusions and disliked ingredients, with owner/admin-only editing.
 - Live dashboard counts for current-week meals, recipes, pantry inventory and unchecked shopping items.
 - PWA manifest, branded icons, service-worker registration and offline fallback.
-- Service worker caches static same-origin assets only; it does not cache authenticated pages, household data or API responses.
 - CI type-check, ESLint, PostgreSQL migration execution, core RPC/RLS smoke tests and production build.
 
 ## Security and product constraints
 1. All household-owned data is protected by membership RLS.
 2. Server actions re-check the signed-in user and household; the client never supplies trusted household identity.
-3. Membership roles and invitations are not writable through ordinary client table operations.
-4. Allergies are hard exclusions; AI must never override them.
-5. Nutrition values are labeled estimates unless quantities and trusted data support accuracy.
-6. Grocery calculations are deterministic; no unsupported unit conversions.
-7. Never expose service-role credentials in browser code or source control.
-8. Offline caching excludes private data by design.
+3. Membership roles and invitation writes are not exposed through ordinary client table operations.
+4. Invitation tokens are generated server-side, returned only once, and persisted only as hashes.
+5. Invitation acceptance checks the signed-in account's confirmed email, expiry and token state.
+6. A user cannot join an additional household until the app supports explicit active-household selection.
+7. Allergies are hard exclusions; AI must never override them.
+8. Nutrition values are labeled estimates unless quantities and trusted data support accuracy.
+9. Grocery calculations are deterministic; no unsupported unit conversions.
+10. Never expose service-role credentials in browser code or source control.
+11. Offline caching excludes private data by design.
 
 ## Next milestones
-1. Apply migrations to a real Supabase project and test RLS with two independent users/households.
-2. Add household invitations and member management.
-3. Add individual nutrition targets and integrate a trusted nutrition data provider.
+1. Add active-household selection and membership management, including leave/remove flows.
+2. Integrate a transactional email provider for invitation delivery and email verification.
+3. Add individual nutrition targets and a trusted nutrition data provider.
 4. Add AI-assisted plans with server-side allergy/exclusion validation and user review.
 5. Production release: accessibility, security review, monitoring, backups, privacy/terms and recipe licensing.
 6. Native iOS/Android clients using the shared Supabase backend.
 
 ## Current limitations
-The dashboard meal grid and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. The PWA provides static asset caching and an offline fallback only; it does not support offline synchronization of private user data. CI parses SQL statements but does not execute PL/pgSQL bodies, apply migrations or test live RLS behavior. No production readiness review has been completed.
+No live Supabase project has been configured in this environment. CI executes migrations and exercises key database/RLS behavior against an isolated PostgreSQL 16 Auth test harness, but a real-project integration review is still required. Invitation links must currently be shared manually. The UI supports one active household per user and blocks joining a second household until household switching is implemented. The PWA provides static asset caching and an offline fallback only; private user data is not synchronized offline. Nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, source licensing and native app delivery remain incomplete.

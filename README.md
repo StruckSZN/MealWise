@@ -8,28 +8,29 @@ A free, household-first meal planning product for everyday households and fitnes
 - Supabase Auth, PostgreSQL, Storage, Row Level Security
 - Expo / React Native planned for native mobile clients
 
-## Implemented foundation
-- Email/password sign-up, sign-in, sign-out, email confirmation and password reset flows.
-- Household onboarding backed by an atomic PostgreSQL function.
-- Household-scoped recipe library with create, edit, delete and structured ingredient rows.
-- Transactional recipe saves and a database-backed weekly meal planner.
-- Household pantry CRUD with quantities, units, storage locations and expiration dates.
-- Weekly shopping lists with manual items, purchase check-offs, and ingredient aggregation from planned recipes using serving-scaled quantities.
-- Household-wide dietary patterns, allergy exclusions, and disliked ingredients with owner/admin edit permissions.
-- Live dashboard counts for this week’s planned meals, household recipes, pantry inventory, and unchecked shopping items.
-- PWA manifest, MealWise app icons, static-asset cache and offline fallback page.
-- Service worker deliberately does not cache authenticated HTML, household data or API responses.
-- CI checks for TypeScript, ESLint, PostgreSQL statement syntax, live migration execution, key RLS/RPC smoke tests and production build.
+## Implemented
+- Email/password sign-up, sign-in, sign-out, email confirmation and password reset.
+- Household onboarding and owner/admin-generated invitation links.
+- Invitation tokens are random, stored only as SHA-256 hashes, expire after seven days, and can be revoked.
+- Invite acceptance requires a signed-in account whose confirmed email matches the invitation.
+- Household-scoped recipe CRUD with structured ingredients and transactional writes.
+- Weekly meal planner backed by PostgreSQL.
+- Pantry CRUD with quantities, units, storage locations and expiration dates.
+- Weekly shopping lists with manual items, purchase check-offs, and recipe-derived ingredient aggregation scaled by planned servings.
+- Household-wide dietary patterns, allergy exclusions and disliked ingredients with owner/admin edit permissions.
+- Live dashboard counts for planned meals, recipes, pantry inventory and unchecked shopping items.
+- PWA manifest, app icons, static-asset cache and offline fallback; private pages and API responses are not cached.
+- CI checks for TypeScript, ESLint, PostgreSQL statement syntax, migration execution, RPC/RLS smoke tests and production build.
 
 ## Product principles
 - Household membership is the collaboration and data-ownership boundary.
 - Allergies are hard exclusions; AI recommendations can never override them.
-- Nutrition is estimated unless supported by verified quantities and a trusted data provider.
+- Nutrition is estimated unless supported by verified quantities and trusted data.
 - Grocery quantities use deterministic calculations; unsafe unit conversions are never guessed.
 - The initial product is free. No subscription gates or payment processing in v1.
 
 ## Setup
-Authentication and persistence require a Supabase project. Follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) and apply all migrations in order before using the app.
+Authentication and persistence require a Supabase project. Follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md), apply every migration in order, and configure email confirmation before inviting members.
 
 ```bash
 npm install
@@ -39,4 +40,4 @@ npm run dev
 ```
 
 ## Not production-ready yet
-The dashboard meal grid, expiring pantry list, and recent recipe panel now use household database records. PWA support currently provides an installable shell and a privacy-conscious offline fallback; it does not sync private data offline. CI executes all migrations on PostgreSQL 16 and exercises key RPC and multi-household RLS paths with a minimal Supabase Auth compatibility harness. A separate live Supabase project configuration and production security review are still required. Household invitations, nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.
+The repository's CI passes isolated PostgreSQL migration and RLS/RPC tests, but no live Supabase project has been configured or independently security-reviewed. Invitation links are currently generated for the owner/admin to share manually; no email delivery provider is connected. The current server actions select the first household membership, so accepting an invitation to a second household is deliberately blocked until household switching is implemented. Nutrition integrations, AI meal generation, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.
