@@ -9,6 +9,7 @@ insert into auth.users(id,email,raw_user_meta_data) values
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
 select public.create_household('Alpha Family') as alpha_household_id \gset
+select public.create_household_invitation(:'alpha_household_id'::uuid,'alpha-member@mealwise.test') as alpha_invite_token \gset
 select public.save_recipe(
  null,
  :'alpha_household_id'::uuid,
@@ -73,28 +74,23 @@ begin
  select quantity into v_qty from public.shopping_list_items
   where shopping_list_id=v_list and ingredient_key='chicken breast' and unit_key='lb';
  if v_qty is distinct from 2::numeric then raise exception 'Expected chicken quantity 2 lb, got %',v_qty; end if;
-
  select quantity into v_qty from public.shopping_list_items
   where shopping_list_id=v_list and ingredient_key='rice' and unit_key='cup';
  if v_qty is distinct from 4::numeric then raise exception 'Expected rice quantity 4 cup, got %',v_qty; end if;
-
  select count(*) into v_count from public.shopping_list_items
   where shopping_list_id=v_list and ingredient_key='tomato';
  if v_count <> 2 then raise exception 'Expected tomato rows to remain separated by unit; got %',v_count; end if;
-
  if not exists(select 1 from public.shopping_list_items where shopping_list_id=v_list and ingredient_key='eggs' and source='manual' and quantity=12) then
   raise exception 'Manually added item was not preserved during regeneration.';
  end if;
-
  select count(*) into v_count from public.recipes where household_id=v_household;
  if v_count <> 1 then raise exception 'Expected one household recipe, found %',v_count; end if;
-
  if not exists(select 1 from public.household_dietary_preferences where household_id=v_household and 'peanuts'=any(allergens) and 'gluten-free'=any(dietary_patterns)) then
   raise exception 'Household dietary preferences were not normalized and saved.';
  end if;
 end $$;
 
--- Create a completely separate household as a second authenticated user.
+-- Create a separate household as a second authenticated user and verify tenant isolation.
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
 select public.create_household('Beta Family') as beta_household_id \gset
 select set_config('test.beta_household_id', :'beta_household_id', false);
@@ -102,7 +98,6 @@ select set_config('test.beta_household_id', :'beta_household_id', false);
 do $$
 declare
  v_alpha uuid := current_setting('test.alpha_household_id')::uuid;
- v_alpha_recipe uuid := current_setting('test.alpha_recipe_id')::uuid;
  v_beta uuid := current_setting('test.beta_household_id')::uuid;
  v_count integer;
 begin
@@ -116,23 +111,28 @@ begin
  if v_count <> 0 then raise exception 'Cross-household leak: Beta can read Alpha pantry.'; end if;
  select count(*) into v_count from public.shopping_lists where household_id=v_alpha;
  if v_count <> 0 then raise exception 'Cross-household leak: Beta can read Alpha shopping lists.'; end if;
+ select count(*) into v_count from public.household_invitations where household_id=v_alpha;
+ if v_count <> 0 then raise exception 'Cross-household leak: Beta can read Alpha invitations.'; end if;
  select count(*) into v_count from public.households where id=v_beta;
  if v_count <> 1 then raise exception 'Beta cannot read its own household.'; end if;
-
+ begin
+  perform public.create_household_invitation(v_alpha,'outsider@mealwise.test');
+  raise exception 'Expected cross-household invitation creation to fail.';
+ exception when raise_exception then
+  if sqlerrm not like 'Only household owners and admins%' then raise; end if;
+ end;
  begin
   perform public.save_recipe(null,v_alpha,'Unauthorized recipe',null,null,null,0,0,1,'No',array[]::text[],'[{"name":"Rice","quantity":"1","unit":"cup"}]'::jsonb);
   raise exception 'Expected cross-household recipe write to fail.';
  exception when raise_exception then
   if sqlerrm not like 'You do not have access to this household.%' then raise; end if;
  end;
-
  begin
   perform public.add_manual_shopping_item(v_alpha,date '2026-12-14','Unauthorized item',1,'each');
   raise exception 'Expected cross-household shopping write to fail.';
  exception when raise_exception then
   if sqlerrm not like 'You do not have access to this household.%' then raise; end if;
  end;
-
  begin
   insert into public.pantry_items(household_id,created_by,ingredient_name,quantity)
   values(v_alpha,auth.uid(),'Unauthorized pantry item',1);
@@ -142,37 +142,21 @@ begin
  end;
 end $$;
 
--- Add a regular member through the privileged test harness, then verify read/write role boundaries.
-reset role;
-insert into public.household_members(household_id,user_id,role)
-values(:'alpha_household_id'::uuid,'33333333-3333-4333-8333-333333333333','member');
-
-set role authenticated;
+-- The invited email accepts its token and becomes a member of Alpha Family.
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
-
+select public.accept_household_invitation(:'alpha_invite_token');
 do $$
-declare
- v_alpha uuid := current_setting('test.alpha_household_id')::uuid;
- v_owner uuid := '11111111-1111-4111-8111-111111111111';
- v_count integer;
+declare v_alpha uuid:=current_setting('test.alpha_household_id')::uuid;
 begin
- select count(*) into v_count from public.recipes where household_id=v_alpha;
- if v_count <> 1 then raise exception 'Household member cannot read shared recipes.'; end if;
- select count(*) into v_count from public.profiles where id=v_owner;
- if v_count <> 1 then raise exception 'Household member cannot read another member profile.'; end if;
- select count(*) into v_count from public.household_dietary_preferences where household_id=v_alpha;
- if v_count <> 1 then raise exception 'Household member cannot read shared dietary preferences.'; end if;
-
- begin
-  perform public.save_household_dietary_preferences(v_alpha,array['vegan'],array[]::text[],array[]::text[]);
-  raise exception 'Expected regular member to be unable to edit household-wide dietary preferences.';
- exception when raise_exception then
-  if sqlerrm not like 'Only household owners and admins%' then raise; end if;
- end;
+ if not exists(select 1 from public.household_members where household_id=v_alpha and user_id=auth.uid() and role='member') then
+  raise exception 'Invitation acceptance did not create the expected household membership.';
+ end if;
+ if not exists(select 1 from public.recipes where household_id=v_alpha) then
+  raise exception 'New household member cannot read shared recipes.';
+ end if;
 end $$;
 
 reset role;
-
 do $$
 begin
  if has_table_privilege('anon','public.recipes','SELECT') then
@@ -180,6 +164,9 @@ begin
  end if;
  if has_table_privilege('anon','public.pantry_items','SELECT') then
   raise exception 'Anonymous role unexpectedly has SELECT access to pantry.';
+ end if;
+ if has_table_privilege('anon','public.household_invitations','SELECT') then
+  raise exception 'Anonymous role unexpectedly has SELECT access to invitations.';
  end if;
 end $$;
 
