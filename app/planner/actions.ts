@@ -1,6 +1,6 @@
 "use server";
 import {z} from "zod";import {revalidatePath} from "next/cache";import {createSupabaseServerClient} from "@/lib/supabase/server";import type {ActionState} from "@/lib/types/actions";
-const dateValue=z.string().regex(/^\\d{4}-\\d{2}-\\d{2}$/).refine(v=>!Number.isNaN(Date.parse(v)),"Enter a valid calendar date.");
+const dateValue=z.string().regex(/^[0-9]{4}-[0-9]{2}-[0-9]{2}$/).refine(v=>!Number.isNaN(Date.parse(v))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v,"Enter a valid calendar date.");
 export async function saveMealPlanSlotAction(_state:ActionState,formData:FormData):Promise<ActionState>{
  const parsed=z.object({weekStartDate:dateValue,plannedFor:dateValue,mealType:z.enum(["breakfast","lunch","dinner","snack"]),recipeId:z.string(),servings:z.coerce.number().positive().max(100),intent:z.enum(["save","remove"])}).safeParse({weekStartDate:formData.get("weekStartDate"),plannedFor:formData.get("plannedFor"),mealType:formData.get("mealType"),recipeId:formData.get("recipeId")??"",servings:formData.get("servings")??1,intent:formData.get("intent")??"save"});
  if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check the meal details."};

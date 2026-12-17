@@ -15,23 +15,23 @@ A free, household-first meal planning product for everyday households and fitnes
 - Grocery quantities use deterministic calculations; unsafe unit conversions are never guessed.
 - The initial product is free. No subscription gates or payment processing in v1.
 
-## Current implementation
-- Responsive dashboard prototype with clearly labeled sample content.
-- Supabase SSR/browser clients and auth-session refresh proxy.
-- Email/password sign-up, sign-in, sign-out, and email confirmation callback.
-- Household onboarding backed by an atomic database function.
-- PostgreSQL schema and RLS policies for profiles, households, recipes, ingredients, meal plans, and plan items.
+## Implemented foundation
+- Email/password sign-up, sign-in, sign-out and email confirmation callback.
+- Household onboarding backed by an atomic PostgreSQL function.
+- Household-scoped recipe library with create, edit, delete and structured ingredient rows.
+- Transactional recipe saves and a database-backed weekly meal planner.
+- Row Level Security for profiles, households, household members, recipes, ingredients, meal plans and meal slots.
+- Responsive dashboard with account context; dashboard metrics and sidebar preview cards are still sample data.
 
-Authentication and persistence require a Supabase project and the steps in [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md). Dashboard counts and recipe cards remain sample data; recipe CRUD and live planning are next.
-
-## Local development
-Requirements: Node.js 20.9+.
+## Setup
+Authentication and persistence require a Supabase project. Follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) and apply all migrations in order before using the app.
 
 ```bash
 npm install
 cp .env.example .env.local
-# Add the Supabase URL, anon key, and site URL described in docs/SUPABASE_SETUP.md
+# Add Supabase URL, publishable key and local site URL
 npm run dev
 ```
 
-See [docs/PRODUCT_ARCHITECTURE.md](docs/PRODUCT_ARCHITECTURE.md) for product decisions.
+## Not production-ready yet
+No build or live Supabase/RLS integration test has been run in this environment. Household invitations, pantry inventory, shared shopping lists, dietary profiles, nutrition provider integration, AI planning, monitoring, backups and production deployment remain future milestones.

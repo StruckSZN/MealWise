@@ -20,21 +20,22 @@
 5. Recipe imports preserve attribution and source URL; verify source terms before launch.
 6. Grocery calculations are deterministic; never guess unsafe unit conversions.
 7. Never expose service-role credentials in browser code or source control.
+8. Membership roles and invitations must use server-validated RPCs, not open table mutations.
 
 ## Implemented foundation
-- Supabase SSR/browser client factories and session refresh proxy.
-- Email/password account flows and email confirmation callback.
+- Supabase SSR/browser client factories, refresh proxy and email/password auth.
 - Atomic household creation with owner membership.
-- Initial RLS-protected profiles, households, household members, recipes, recipe ingredients, meal plans and meal plan items.
+- Household-scoped recipe create/edit/delete; recipe + ingredient writes are transactional.
+- Database-backed weekly meal slots with deterministic Monday-to-Sunday boundaries.
+- RLS for profile, household, recipe and meal-planning data.
 
 ## Next milestones
-1. Apply and test the database migration; verify auth and RLS with two separate test households.
-2. Build recipe CRUD and ingredient editor.
-3. Replace sample planner with database-backed plans and meal slots.
-4. Add pantry, expiration and shopping-list workflows.
-5. Add household invitations and member management.
-6. Add nutrition integrations and AI-assisted planning with server-side constraint validation.
-7. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
+1. Verify migrations and RLS with two independent test households/users.
+2. Add household invitations and member management.
+3. Build pantry, expiration alerts and shared shopping lists.
+4. Add dietary profiles, allergy handling and nutrition provider integration.
+5. Add AI-assisted plans with server-side constraint validation and user review.
+6. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
 
-## Current limitation
-The dashboard still uses sample data. Authentication and household persistence require a configured Supabase project and the migration to be applied. No live database/RLS test has been run in this environment.
+## Current limitations
+Dashboard statistics and recipe previews remain sample data. All live flows require a configured Supabase project and ordered migrations. No production build or live database/RLS test has been run in this environment.
