@@ -8,7 +8,7 @@ insert into auth.users(id,email,raw_user_meta_data) values
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);
-select public.create_household('Alpha Family') as alpha_household_id \gset alpha_
+select public.create_household('Alpha Family') as alpha_household_id \gset
 select public.save_recipe(
  null,
  :'alpha_household_id'::uuid,
@@ -27,7 +27,7 @@ select public.save_recipe(
    {"name":"Tomato","quantity":"100","unit":"g","sort_order":2},
    {"name":"tomato","quantity":"1","unit":"cup","sort_order":3}
  ]'::jsonb
-) as alpha_recipe_id \gset alpha_
+) as alpha_recipe_id \gset
 select public.set_meal_plan_item(
  :'alpha_household_id'::uuid,
  date '2026-12-14',
@@ -42,8 +42,8 @@ select public.add_manual_shopping_item(
  'Eggs',
  12,
  'each'
-) as alpha_manual_item_id \gset alpha_
-select public.generate_shopping_list(:'alpha_household_id'::uuid,date '2026-12-14') as alpha_list_id \gset alpha_
+) as alpha_manual_item_id \gset
+select public.generate_shopping_list(:'alpha_household_id'::uuid,date '2026-12-14') as alpha_list_id \gset
 
 select set_config('test.alpha_household_id', :'alpha_household_id', false);
 select set_config('test.alpha_recipe_id', :'alpha_recipe_id', false);
@@ -96,7 +96,7 @@ end $$;
 
 -- Create a completely separate household as a second authenticated user.
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
-select public.create_household('Beta Family') as beta_household_id \gset beta_
+select public.create_household('Beta Family') as beta_household_id \gset
 select set_config('test.beta_household_id', :'beta_household_id', false);
 
 do $$
