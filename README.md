@@ -8,20 +8,21 @@ A free, household-first meal planning product for everyday households and fitnes
 - Supabase Auth, PostgreSQL, Storage, Row Level Security
 - Expo / React Native planned for native mobile clients
 
+## Implemented foundation
+- Email/password sign-up, sign-in, sign-out and email confirmation callback.
+- Household onboarding backed by an atomic PostgreSQL function.
+- Household-scoped recipe library with create, edit, delete and structured ingredient rows.
+- Transactional recipe saves and a database-backed weekly meal planner.
+- Household pantry CRUD with quantities, units, storage locations and expiration dates.
+- Row Level Security for profiles, households, recipes, ingredients, meal plans, pantry and household membership.
+- CI checks for TypeScript, ESLint and production build.
+
 ## Product principles
 - Household membership is the collaboration and data-ownership boundary.
 - Allergies are hard exclusions; AI recommendations can never override them.
 - Nutrition is estimated unless supported by verified quantities and a trusted data provider.
 - Grocery quantities use deterministic calculations; unsafe unit conversions are never guessed.
 - The initial product is free. No subscription gates or payment processing in v1.
-
-## Implemented foundation
-- Email/password sign-up, sign-in, sign-out and email confirmation callback.
-- Household onboarding backed by an atomic PostgreSQL function.
-- Household-scoped recipe library with create, edit, delete and structured ingredient rows.
-- Transactional recipe saves and a database-backed weekly meal planner.
-- Row Level Security for profiles, households, household members, recipes, ingredients, meal plans and meal slots.
-- Responsive dashboard with account context; dashboard metrics and sidebar preview cards are still sample data.
 
 ## Setup
 Authentication and persistence require a Supabase project. Follow [docs/SUPABASE_SETUP.md](docs/SUPABASE_SETUP.md) and apply all migrations in order before using the app.
@@ -34,4 +35,4 @@ npm run dev
 ```
 
 ## Not production-ready yet
-No build or live Supabase/RLS integration test has been run in this environment. Household invitations, pantry inventory, shared shopping lists, dietary profiles, nutrition provider integration, AI planning, monitoring, backups and production deployment remain future milestones.
+The dashboard summary and recipe preview cards still use sample data. No live Supabase/RLS integration test has been run. Shopping-list generation, household invitations, dietary profiles, nutrition integrations, AI meal planning, monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.

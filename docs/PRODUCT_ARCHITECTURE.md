@@ -12,30 +12,28 @@
 - Supabase Auth, PostgreSQL, Storage and Row Level Security.
 - Expo / React Native for native clients when core workflows stabilize.
 
+## Implemented
+- Supabase authentication and household onboarding.
+- Household-scoped recipe create/edit/delete and transactional ingredient writes.
+- Weekly meal planner backed by PostgreSQL, with a validated server RPC.
+- Household pantry CRUD with stock quantity, unit, location and expiry date.
+- CI for TypeScript, ESLint and production build.
+
 ## Security and product constraints
-1. UI components do not query database tables directly.
-2. Every household-owned record is protected by membership RLS.
-3. Allergies are hard exclusions; AI must never override them.
-4. Nutrition values are labeled estimated unless quantities and trusted data support accuracy.
-5. Recipe imports preserve attribution and source URL; verify source terms before launch.
+1. All household-owned data is protected by membership RLS.
+2. Server actions re-check the signed-in user and household; the client never supplies trusted household identity.
+3. Membership roles and invitations are not writable through ordinary client table operations.
+4. Allergies are hard exclusions; AI must never override them.
+5. Nutrition values are labeled estimates unless quantities and trusted data support accuracy.
 6. Grocery calculations are deterministic; never guess unsafe unit conversions.
 7. Never expose service-role credentials in browser code or source control.
-8. Membership roles and invitations must use server-validated RPCs, not open table mutations.
-
-## Implemented foundation
-- Supabase SSR/browser client factories, refresh proxy and email/password auth.
-- Atomic household creation with owner membership.
-- Household-scoped recipe create/edit/delete; recipe + ingredient writes are transactional.
-- Database-backed weekly meal slots with deterministic Monday-to-Sunday boundaries.
-- RLS for profile, household, recipe and meal-planning data.
 
 ## Next milestones
-1. Verify migrations and RLS with two independent test households/users.
+1. Add shopping-list generation from planned recipes and quantities; preserve manual entries and avoid unsafe unit conversions.
 2. Add household invitations and member management.
-3. Build pantry, expiration alerts and shared shopping lists.
-4. Add dietary profiles, allergy handling and nutrition provider integration.
-5. Add AI-assisted plans with server-side constraint validation and user review.
-6. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
+3. Add dietary profiles, allergy handling and nutrition provider integration.
+4. Add AI-assisted plans with server-side constraint validation and user review.
+5. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
 
 ## Current limitations
-Dashboard statistics and recipe previews remain sample data. All live flows require a configured Supabase project and ordered migrations. No production build or live database/RLS test has been run in this environment.
+The dashboard summary and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. No live multi-household RLS test or production readiness review has been completed.

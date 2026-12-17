@@ -1,0 +1,17 @@
+"use server";
+import {z} from "zod";import {redirect} from "next/navigation";import {revalidatePath} from "next/cache";import {createSupabaseServerClient} from "@/lib/supabase/server";import type {ActionState} from "@/lib/types/actions";
+const qtySchema=z.string().trim().regex(/^[0-9]+([.][0-9]{1,3})?$/,"Enter a non-negative quantity with up to 3 decimal places.");
+const dateSchema=z.string().refine(v=>v===""||(/^\d{4}-\d{2}-\d{2}$/.test(v)&&!Number.isNaN(Date.parse(v))&&new Date(v+"T00:00:00Z").toISOString().slice(0,10)===v),"Enter a valid expiration date.");
+export async function savePantryItemAction(_state:ActionState,formData:FormData):Promise<ActionState>{
+ const parsed=z.object({id:z.string(),ingredientName:z.string().trim().min(1,"Enter an item name.").max(120),quantity:qtySchema,unit:z.string().trim().max(40),storageLocation:z.enum(["pantry","fridge","freezer","other"]),expiresOn:dateSchema,notes:z.string().trim().max(500)}).safeParse({id:formData.get("id")??"",ingredientName:formData.get("ingredientName"),quantity:formData.get("quantity"),unit:formData.get("unit")??"",storageLocation:formData.get("storageLocation"),expiresOn:formData.get("expiresOn")??"",notes:formData.get("notes")??""});
+ if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check the pantry item."};
+ if(parsed.data.id&&!z.string().uuid().safeParse(parsed.data.id).success)return{error:"Invalid pantry item reference."};
+ const supabase=await createSupabaseServerClient();if(!supabase)return{error:"Supabase is not configured yet."};
+ const{data:{user},error:userError}=await supabase.auth.getUser();if(userError||!user)return{error:"Your session has expired. Sign in again."};
+ const{data:membership,error:membershipError}=await supabase.from("household_members").select("household_id").eq("user_id",user.id).limit(1).maybeSingle();if(membershipError||!membership)return{error:"No household is linked to this account."};
+ const record={ingredient_name:parsed.data.ingredientName,quantity:Number(parsed.data.quantity),unit:parsed.data.unit||null,storage_location:parsed.data.storageLocation,expires_on:parsed.data.expiresOn||null,notes:parsed.data.notes||null};
+ if(parsed.data.id){const{data,error}=await supabase.from("pantry_items").update(record).eq("id",parsed.data.id).eq("household_id",membership.household_id).select("id").maybeSingle();if(error)return{error:error.message};if(!data)return{error:"Pantry item not found in this household."};}
+ else {const{error}=await supabase.from("pantry_items").insert({...record,household_id:membership.household_id,created_by:user.id});if(error)return{error:error.message};}
+ revalidatePath("/");revalidatePath("/pantry");redirect("/pantry");
+}
+export async function deletePantryItemAction(id:string,_formData:FormData){void _formData;if(!z.string().uuid().safeParse(id).success)throw new Error("Invalid pantry item reference.");const supabase=await createSupabaseServerClient();if(!supabase)redirect("/login");const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");const{data:membership}=await supabase.from("household_members").select("household_id").eq("user_id",user.id).limit(1).maybeSingle();if(!membership)redirect("/onboarding");const{error}=await supabase.from("pantry_items").delete().eq("id",id).eq("household_id",membership.household_id);if(error)throw new Error("Could not delete pantry item.");revalidatePath("/");revalidatePath("/pantry");redirect("/pantry");}
