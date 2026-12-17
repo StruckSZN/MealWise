@@ -67,3 +67,13 @@
 .invite-auth-links{display:flex;gap:9px;align-items:center}
 .invite-auth-links>*{flex:1;justify-content:center;text-align:center}
 @media(max-width:560px){.invitation-input-row,.invite-link-box{grid-template-columns:1fr}.invitation-input-row .primary{width:100%}.invitation-row{align-items:flex-start}}
+
+
+/* Rules-based weekly meal generation */
+.planner-header-actions{display:flex;align-items:flex-start;gap:9px}
+.generate-week-wrap{display:grid;justify-items:end;gap:4px;max-width:390px}
+.generate-week-form{margin:0}
+.generate-week-form .primary{white-space:nowrap}
+.generate-week-wrap .form-error,.generate-week-wrap .form-success{max-width:370px;margin:3px 0 0}
+.planner-generator-help{font-size:9px;color:#899287;margin:2px 0 0}
+@media(max-width:680px){.planner-header-actions{width:100%;flex-direction:column;align-items:stretch}.generate-week-wrap{max-width:none;justify-items:stretch}.generate-week-form .primary{width:100%}.planner-header-actions>.secondary-button{text-align:center}}
