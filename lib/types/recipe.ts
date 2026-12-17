@@ -1,0 +1,3 @@
+export type RecipeIngredientDraft={name:string;quantity:string;unit:string;};
+export type RecipeDraft={id?:string;title:string;description:string;imageUrl:string;sourceUrl:string;prepTimeMinutes:number|null;cookTimeMinutes:number|null;servings:number;instructions:string;dietaryTags:string[];ingredients:RecipeIngredientDraft[];};
+export type RecipeSummary={id:string;title:string;description:string|null;image_url:string|null;prep_time_minutes:number|null;cook_time_minutes:number|null;servings:number;created_at:string;recipe_ingredients:{ingredient_name:string;quantity:number|null;unit:string|null}[];};
