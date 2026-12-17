@@ -247,7 +247,7 @@ end $$;
 
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
 select public.accept_household_invitation(:'alpha_invite_token');
-do $ 
+do $
 begin
  begin
   perform public.create_household('Alpha Member Second Household');
@@ -256,7 +256,7 @@ begin
   if sqlerrm not like 'This account already belongs to a household%' then raise; end if;
  end;
 end $;
-do $ 
+do $
 declare v_alpha uuid:=current_setting('test.alpha_household_id')::uuid;
 begin
  if not exists(select 1 from public.household_members where household_id=v_alpha and user_id=auth.uid() and role='member') then
