@@ -17,6 +17,7 @@
 - Household-scoped recipe create/edit/delete and transactional ingredient writes.
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
+- Weekly shopping lists with manual additions and recipe-derived ingredient aggregation; quantities are scaled by planned servings and units are never silently converted.
 - CI for TypeScript, ESLint and production build.
 
 ## Security and product constraints
@@ -29,11 +30,10 @@
 7. Never expose service-role credentials in browser code or source control.
 
 ## Next milestones
-1. Add shopping-list generation from planned recipes and quantities; preserve manual entries and avoid unsafe unit conversions.
-2. Add household invitations and member management.
-3. Add dietary profiles, allergy handling and nutrition provider integration.
-4. Add AI-assisted plans with server-side constraint validation and user review.
-5. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
+1. Add household invitations and member management.
+2. Add dietary profiles, allergy handling and nutrition provider integration.
+3. Add AI-assisted plans with server-side constraint validation and user review.
+4. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
 
 ## Current limitations
 The dashboard summary and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. No live multi-household RLS test or production readiness review has been completed.
