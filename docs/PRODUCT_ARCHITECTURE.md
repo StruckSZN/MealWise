@@ -18,6 +18,7 @@
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
 - Weekly shopping lists, manual additions, checked state and recipe-derived quantities scaled by planned servings.
+- Household-wide dietary patterns, allergy exclusions and disliked ingredients, with owner/admin-only editing.
 - CI type-check, ESLint, PostgreSQL statement parser and production build.
 
 ## Security and product constraints
@@ -32,8 +33,8 @@
 ## Next milestones
 1. Apply migrations to a real Supabase project and test RLS with two independent users/households.
 2. Add household invitations and member management.
-3. Add dietary profiles, allergy handling and nutrition provider integration.
-4. Add AI-assisted plans with server-side constraint validation and user review.
+3. Add individual nutrition targets and integrate a trusted nutrition data provider.
+4. Add AI-assisted plans with server-side allergy/exclusion validation and user review.
 5. Complete PWA icons, offline behavior and eventual native-app delivery.
 6. Production release: accessibility, security review, monitoring, backups, privacy/terms and recipe licensing.
 

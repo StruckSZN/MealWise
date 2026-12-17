@@ -15,6 +15,8 @@ A free, household-first meal planning product for everyday households and fitnes
 - Transactional recipe saves and a database-backed weekly meal planner.
 - Household pantry CRUD with quantities, units, storage locations and expiration dates.
 - Weekly shopping lists with manual items, purchase check-offs, and ingredient aggregation from planned recipes using serving-scaled quantities.
+- Household-wide dietary patterns, allergy exclusions, and disliked ingredients with owner/admin edit permissions.
+- Live dashboard counts for this week’s planned meals, household recipes, pantry inventory, and unchecked shopping items.
 - Row Level Security for profiles, households, recipes, ingredients, meal plans, pantry, shopping lists and household membership.
 - CI checks for TypeScript, ESLint, PostgreSQL statement syntax and production build.
 
