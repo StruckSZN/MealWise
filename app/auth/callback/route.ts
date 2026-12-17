@@ -1,10 +1,11 @@
 import {NextResponse,type NextRequest} from "next/server";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
+import {getSafeReturnPath} from "@/lib/auth/redirect";
 
 export async function GET(request:NextRequest){
   const code=request.nextUrl.searchParams.get("code");
-  const requested=request.nextUrl.searchParams.get("next")??"/";
-  const next=requested.startsWith("/")&&!requested.startsWith("//")?requested:"/";
+  const next=getSafeReturnPath(request.nextUrl.searchParams.get("next"),"/");
+
   if(code){
     const supabase=await createSupabaseServerClient();
     if(supabase){
