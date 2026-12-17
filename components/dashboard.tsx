@@ -1,15 +1,192 @@
 'use client';
-import { useState } from 'react';
-import { useRouter } from 'next/navigation';
+
+import {useState} from 'react';
+import {useRouter} from 'next/navigation';
 import Image from 'next/image';
-import { Apple, CalendarDays, ChefHat, Clock3, Home, Leaf, ListChecks, LogOut, Package, Plus, Search, Settings, ShoppingBasket, Sparkles, Users } from 'lucide-react';
-import { signOutAction } from '@/app/auth/actions';
-const meals = [
- {type:'Breakfast',items:[['Greek yogurt berry bowl','https://images.unsplash.com/photo-1488477181946-6428a0291777?w=300'],['Avocado egg toast','https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300'],['Overnight oats','https://images.unsplash.com/photo-1517673132405-a56a62b18caf?w=300'],['Spinach omelet','https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300'],['Fruit & cottage cheese','https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=300'],['Breakfast bowl','https://images.unsplash.com/photo-1490645935967-10de6ba17061?w=300'],['Mushroom frittata','https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300']]},
- {type:'Lunch',items:[['Grilled chicken salad','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300'],['Salmon rice bowl','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300'],['Turkey veggie wrap','https://images.unsplash.com/photo-1547592180-85f173990554?w=300'],['Mediterranean bowl','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300'],['Chicken quinoa bowl','https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=300'],['Tuna avocado salad','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300'],['Lentil soup','https://images.unsplash.com/photo-1547592180-85f173990554?w=300']]},
- {type:'Dinner',items:[['Herb chicken & greens','https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=300'],['Beef & roasted carrots','https://images.unsplash.com/photo-1544025162-d76694265947?w=300'],['Salmon with vegetables','https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=300'],['Pesto chicken pasta','https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=300'],['Steak & sweet potato','https://images.unsplash.com/photo-1544025162-d76694265947?w=300'],['Turkey meatballs','https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=300'],['Chicken fajita bowl','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300']]}
-] as const;
-const days=[['MON','23'],['TUE','24'],['WED','25'],['THU','26'],['FRI','27'],['SAT','28'],['SUN','29']] as const;
-const mobileNav=[{icon:Home,name:'Home'},{icon:CalendarDays,name:'Plan'},{icon:ChefHat,name:'Recipes'},{icon:Package,name:'Pantry'},{icon:ShoppingBasket,name:'Shopping'}] as const;
+import {
+ Apple,CalendarDays,ChefHat,Clock3,Home,Leaf,ListChecks,LogOut,Package,
+ Plus,Search,Settings,ShoppingBasket,Sparkles,Users
+} from 'lucide-react';
+import {signOutAction} from '@/app/auth/actions';
+
+export type DashboardMealPreview={
+ plannedFor:string;
+ mealType:string;
+ recipeTitle:string|null;
+ recipeImage:string|null;
+};
+export type DashboardPantryPreview={id:string;ingredientName:string;expiresOn:string};
+export type DashboardRecipePreview={
+ id:string;title:string;imageUrl:string|null;prepTimeMinutes:number|null;cookTimeMinutes:number|null;
+};
 type DashboardStats={mealsPlanned:number;weeklyMealSlots:number;savedRecipes:number;pantryItems:number;shoppingItems:number};
-export default function Dashboard({ householdName, email, stats }: { householdName: string; email: string; stats:DashboardStats }){const router=useRouter();const [active,setActive]=useState('Overview');const [notice,setNotice]=useState('The weekly grid and preview cards are examples. Use the planner, recipe library, pantry, and shopping list to manage live household data.');const [week,setWeek]=useState(0);const nav=[['Overview',Home],['Meal planner',CalendarDays],['Recipes',ChefHat],['Pantry',Package],['Shopping list',ShoppingBasket],['Household',Users]] as const;const choose=(name:string)=>{if(name==='Recipes'){router.push('/recipes');return;}if(name==='Meal planner'){router.push('/planner');return;}if(name==='Pantry'){router.push('/pantry');return;}if(name==='Shopping list'||name==='Shopping'){router.push('/shopping');return;}if(name==='Household'){router.push('/household');return;}setActive(name);setNotice(name==='Overview'?'':`${name} is planned for the next implementation milestone.`)};return <div className="app-shell"><aside className="sidebar"><div><div className="brand">Meal<span>Wise</span><div className="sub" style={{fontSize:10,letterSpacing:1,fontWeight:600}}>PLAN BETTER. EAT WELL.</div></div><div className="nav-label">Workspace</div>{nav.map(([name,Icon])=><button key={name} className={`nav-item ${active===name?'active':''}`} onClick={()=>choose(name)}><Icon size={17}/>{name}</button>)}<div className="nav-label">Preferences</div><button className="nav-item" onClick={()=>setNotice('Settings will be available with household profiles.')}><Settings size={17}/>Settings</button></div><div className="profile-mini"><div className="avatar">MW</div><div><div style={{fontSize:11,fontWeight:700}}>{householdName}</div><div className="sub" style={{fontSize:9,overflow:"hidden",textOverflow:"ellipsis",maxWidth:150}}>{email}</div><form action={signOutAction}><button className="signout-button" type="submit"><LogOut size={12}/> Sign out</button></form></div></div></aside><main className="main"><div className="mobile-head"><div className="brand">Meal<span>Wise</span></div><button className="icon-btn" aria-label="Search recipes" onClick={()=>setNotice('Recipe search will be connected in the recipes milestone.')}><Search size={18}/></button></div><header className="topbar"><div><div className="eyebrow">YOUR KITCHEN, AT A GLANCE</div><h1 className="h1">Good morning. Let’s plan well.</h1><div className="sub">A little planning makes a healthier week.</div></div><button className="primary" onClick={()=>setNotice('Meal generation is planned; these cards currently use sample data.')}><Sparkles size={14} style={{display:'inline',marginRight:6}}/>Generate meal plan</button></header>{notice&&<div role="status" style={{background:'#edf4e9',color:'#355d3b',padding:'10px 13px',borderRadius:10,fontSize:11,marginBottom:14,display:'flex',justifyContent:'space-between',gap:12}}>{notice}<button aria-label="Dismiss notice" onClick={()=>setNotice('')}>×</button></div>}<section className="grid-stats" aria-label="Live household summary"><div className="stat"><div className="stat-top"><span>Meals planned</span><CalendarDays size={16}/></div><div className="stat-value">{stats.mealsPlanned} <span style={{fontSize:12,color:'#899187',fontWeight:500}}>/ {stats.weeklyMealSlots}</span></div><div className="stat-foot">{Math.max(0,stats.weeklyMealSlots-stats.mealsPlanned)} meal slots still open this week</div></div><div className="stat"><div className="stat-top"><span>Saved recipes</span><ChefHat size={16}/></div><div className="stat-value">{stats.savedRecipes}</div><div className="stat-foot">In your household library</div></div><div className="stat"><div className="stat-top"><span>Pantry items</span><Package size={16}/></div><div className="stat-value">{stats.pantryItems}</div><div className="stat-foot">Tracked household items</div></div><div className="stat"><div className="stat-top"><span>Shopping list</span><ShoppingBasket size={16}/></div><div className="stat-value">{stats.shoppingItems}</div><div className="stat-foot">Items left to pick up this week</div></div></section><div className="content-grid"><div><section className="panel"><div className="panel-head"><div><div className="panel-title">Your weekly meal plan</div><div className="sub" style={{fontSize:10,marginTop:4}}>Preview layout · open planner for live meals</div></div><div style={{display:'flex',gap:6,alignItems:'center'}}><button className="icon-btn" aria-label="Previous week" onClick={()=>setWeek(week-1)}>‹</button><span style={{fontSize:10,fontWeight:700,minWidth:90,textAlign:'center'}}>{week===0?'Jun 23 – Jun 29':week<0?'Previous week':'Upcoming week'}</span><button className="icon-btn" aria-label="Next week" onClick={()=>setWeek(week+1)}>›</button></div></div><div className="planner-scroll"><div className="week-head"><div/>{days.map(([d,n])=><div className="day" key={d}>{d}<small>{String(Number(n)+week*7).padStart(2,'0')}</small></div>)}</div>{meals.map(row=><div className="meal-row" key={row.type}><div className="meal-label">{row.type}</div>{row.items.map(([name,img],i)=><button key={i} className="meal-cell" onClick={()=>setNotice(`${name} recipe details are planned for the recipe milestone.`)}><Image src={img} alt="" width={300} height={200} unoptimized/><div className="meal-name">{name}</div></button>)}</div>)}</div></section><section className="panel"><div className="panel-head"><div><div className="panel-title">Quick actions</div><div className="sub" style={{fontSize:10,marginTop:4}}>Keep your kitchen moving</div></div></div><div className="quick-actions"><button className="quick" onClick={()=>setNotice('Recipe creation is planned for the recipe milestone.')}><span><Plus size={15}/></span>Add a recipe</button><button className="quick" onClick={()=>router.push('/pantry/new')}><span><Package size={15}/></span>Add pantry item</button><button className="quick" onClick={()=>router.push('/shopping')}><span><ListChecks size={15}/></span>Build shopping list</button></div></section></div><div><section className="panel"><div className="panel-head"><div><div className="panel-title">Inventory preview · sample</div><div className="sub" style={{fontSize:10,marginTop:4}}>Example pantry entries · not your pantry</div></div><Leaf size={17} color="#527b56"/></div>{[['Baby spinach','Expires tomorrow'],['Greek yogurt','2 days left'],['Avocados','3 days left'],['Fresh basil','4 days left']].map(([n,t])=><div className="inventory-row" key={n}><span style={{fontWeight:700}}>{n}</span><span className="pill">{t}</span></div>)}<button className="link" style={{border:0,background:'none',padding:'12px 0 0'}} onClick={()=>choose('Pantry')}>View pantry →</button></section><section className="panel"><div className="panel-head"><div><div className="panel-title">Recently added recipes</div><div className="sub" style={{fontSize:10,marginTop:4}}>Ideas for your next meal</div></div><button className="link" style={{border:0,background:'none'}} onClick={()=>choose('Recipes')}>View all</button></div><div className="recipe-list">{[['Mediterranean grain bowl','20 min · estimated 485 kcal','https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=150'],['Honey garlic salmon','30 min · estimated 520 kcal','https://images.unsplash.com/photo-1469334031218-e382a71b716b?w=150'],['Roasted veggie pasta','25 min · estimated 430 kcal','https://images.unsplash.com/photo-1473093295043-cdd812d0e601?w=150']].map(([n,m,img])=><div className="recipe" key={n}><Image src={img} alt="" width={150} height={120} unoptimized/><div><div className="recipe-name">{n}</div><div className="recipe-meta"><Clock3 size={11} style={{display:'inline',verticalAlign:'middle'}}/> {m}</div></div></div>)}</div></section><section className="panel" style={{background:'#eff4eb',borderColor:'#e5ecdf'}}><div style={{display:'flex',gap:10,alignItems:'center'}}><div style={{background:'white',padding:9,borderRadius:10,color:'#527b56'}}><Apple size={19}/></div><div><div className="panel-title" style={{fontSize:13}}>Small steps, better habits.</div><div className="sub" style={{fontSize:10,marginTop:3}}>Plan meals that fit your life and your goals.</div></div></div></section></div></div></main><nav className="mobile-nav" aria-label="Mobile navigation">{mobileNav.map(({icon:Icon,name})=><button key={name} onClick={()=>choose(name)}><span><Icon size={17}/>{name}</span></button>)}</nav></div>}
+type DashboardProps={
+ householdName:string;email:string;weekStartDate:string;stats:DashboardStats;
+ weeklyMeals:DashboardMealPreview[];expiringSoon:DashboardPantryPreview[];recentRecipes:DashboardRecipePreview[];
+};
+
+const navItems=[
+ {name:'Overview',icon:Home},
+ {name:'Meal planner',icon:CalendarDays},
+ {name:'Recipes',icon:ChefHat},
+ {name:'Pantry',icon:Package},
+ {name:'Shopping list',icon:ShoppingBasket},
+ {name:'Household',icon:Users}
+] as const;
+const mobileNav=[
+ {name:'Home',icon:Home},
+ {name:'Plan',icon:CalendarDays},
+ {name:'Recipes',icon:ChefHat},
+ {name:'Pantry',icon:Package},
+ {name:'Shopping',icon:ShoppingBasket}
+] as const;
+const mealTypes=['breakfast','lunch','dinner'] as const;
+
+function addDaysUtc(value:string,days:number){
+ const date=new Date(value+"T12:00:00Z");
+ date.setUTCDate(date.getUTCDate()+days);
+ return date.toISOString().slice(0,10);
+}
+function dayLabel(value:string,weekday:boolean){
+ return new Intl.DateTimeFormat("en-US",{weekday:weekday?"short":undefined,month:"short",day:"numeric",timeZone:"UTC"}).format(new Date(value+"T12:00:00Z"));
+}
+function weekLabel(start:string){
+ return dayLabel(start,false)+" – "+dayLabel(addDaysUtc(start,6),false);
+}
+function expiryLabel(value:string){
+ const today=new Date();
+ today.setUTCHours(0,0,0,0);
+ const expiry=new Date(value+"T00:00:00Z");
+ const delta=Math.round((expiry.getTime()-today.getTime())/86400000);
+ if(delta<0)return "Expired";
+ if(delta===0)return "Expires today";
+ if(delta===1)return "Tomorrow";
+ return delta+" days left";
+}
+
+export default function Dashboard({householdName,email,weekStartDate,stats,weeklyMeals,expiringSoon,recentRecipes}:DashboardProps){
+ const router=useRouter();
+ const[active,setActive]=useState('Overview');
+ const[notice,setNotice]=useState('');
+ const choose=(name:string)=>{
+  if(name==='Recipes'){router.push('/recipes');return;}
+  if(name==='Meal planner'||name==='Plan'){router.push('/planner');return;}
+  if(name==='Pantry'){router.push('/pantry');return;}
+  if(name==='Shopping list'||name==='Shopping'){router.push('/shopping');return;}
+  if(name==='Household'){router.push('/household');return;}
+  setActive(name);
+  setNotice('');
+ };
+ const days=Array.from({length:7},(_,index)=>addDaysUtc(weekStartDate,index));
+ const openSlots=Math.max(0,stats.weeklyMealSlots-stats.mealsPlanned);
+
+ return <div className="app-shell">
+  <aside className="sidebar">
+   <div>
+    <div className="brand">Meal<span>Wise</span><div className="sub" style={{fontSize:10,letterSpacing:1,fontWeight:600}}>PLAN BETTER. EAT WELL.</div></div>
+    <div className="nav-label">Workspace</div>
+    {navItems.map(({name,icon:Icon})=><button key={name} className={`nav-item ${active===name?'active':''}`} onClick={()=>choose(name)}><Icon size={17}/>{name}</button>)}
+    <div className="nav-label">Preferences</div>
+    <button className="nav-item" onClick={()=>choose('Household')}><Settings size={17}/>Household settings</button>
+   </div>
+   <div className="profile-mini">
+    <div className="avatar">MW</div>
+    <div style={{minWidth:0,flex:1}}>
+     <div style={{fontSize:11,fontWeight:700,overflow:'hidden',textOverflow:'ellipsis',whiteSpace:'nowrap'}}>{householdName}</div>
+     <div className="sub" style={{fontSize:9,overflow:'hidden',textOverflow:'ellipsis',maxWidth:150}}>{email}</div>
+     <form action={signOutAction}><button className="signout-button" type="submit"><LogOut size={12}/> Sign out</button></form>
+    </div>
+   </div>
+  </aside>
+
+  <main className="main">
+   <div className="mobile-head">
+    <div className="brand">Meal<span>Wise</span></div>
+    <button className="icon-btn" aria-label="Search recipes" onClick={()=>router.push('/recipes')}><Search size={18}/></button>
+   </div>
+   <header className="topbar">
+    <div>
+     <div className="eyebrow">YOUR KITCHEN, AT A GLANCE</div>
+     <h1 className="h1">Plan a better week.</h1>
+     <div className="sub">Your household kitchen, all in one place.</div>
+    </div>
+    <button className="primary" onClick={()=>router.push('/planner')}><Sparkles size={14} style={{display:'inline',marginRight:6}}/>Open meal planner</button>
+   </header>
+
+   {notice&&<div role="status" style={{background:'#edf4e9',color:'#355d3b',padding:'10px 13px',borderRadius:10,fontSize:11,marginBottom:14,display:'flex',justifyContent:'space-between',gap:12}}>{notice}<button aria-label="Dismiss notice" onClick={()=>setNotice('')}>×</button></div>}
+
+   <section className="grid-stats" aria-label="Live household summary">
+    <div className="stat"><div className="stat-top"><span>Meals planned</span><CalendarDays size={16}/></div><div className="stat-value">{stats.mealsPlanned} <span style={{fontSize:12,color:'#899187',fontWeight:500}}>/ {stats.weeklyMealSlots}</span></div><div className="stat-foot">{openSlots} meal slots still open this week</div></div>
+    <div className="stat"><div className="stat-top"><span>Saved recipes</span><ChefHat size={16}/></div><div className="stat-value">{stats.savedRecipes}</div><div className="stat-foot">In your household library</div></div>
+    <div className="stat"><div className="stat-top"><span>Pantry items</span><Package size={16}/></div><div className="stat-value">{stats.pantryItems}</div><div className="stat-foot">Tracked household items</div></div>
+    <div className="stat"><div className="stat-top"><span>Shopping list</span><ShoppingBasket size={16}/></div><div className="stat-value">{stats.shoppingItems}</div><div className="stat-foot">Items left to pick up this week</div></div>
+   </section>
+
+   <div className="content-grid">
+    <div>
+     <section className="panel">
+      <div className="panel-head">
+       <div><div className="panel-title">Your weekly meal plan</div><div className="sub" style={{fontSize:10,marginTop:4}}>{weekLabel(weekStartDate)}</div></div>
+       <button className="link" style={{border:0,background:'none'}} onClick={()=>router.push('/planner')}>Open planner →</button>
+      </div>
+      <div className="planner-scroll">
+       <div className="week-head"><div/>{days.map(day=><div className="day" key={day}>{dayLabel(day,true).split(',')[0].toUpperCase()}<small>{dayLabel(day,false).split(' ')[1]}</small></div>)}</div>
+       {mealTypes.map(mealType=><div className="meal-row" key={mealType}>
+        <div className="meal-label">{mealType}</div>
+        {days.map(day=>{
+         const item=weeklyMeals.find(entry=>entry.plannedFor===day&&entry.mealType===mealType);
+         return <button type="button" className="meal-cell" key={day} onClick={()=>router.push('/planner')}>
+          {item?.recipeImage?<Image src={item.recipeImage} alt="" width={300} height={200} unoptimized/>:<div className="meal-thumb-placeholder"><CalendarDays size={16}/></div>}
+          <div className="meal-name">{item?.recipeTitle??"Not planned"}</div>
+         </button>;
+        })}
+       </div>)}
+      </div>
+     </section>
+
+     <section className="panel">
+      <div className="panel-head"><div><div className="panel-title">Quick actions</div><div className="sub" style={{fontSize:10,marginTop:4}}>Keep your kitchen moving</div></div></div>
+      <div className="quick-actions">
+       <button className="quick" onClick={()=>router.push('/recipes/new')}><span><Plus size={15}/></span>Add a recipe</button>
+       <button className="quick" onClick={()=>router.push('/pantry/new')}><span><Package size={15}/></span>Add pantry item</button>
+       <button className="quick" onClick={()=>router.push('/shopping')}><span><ListChecks size={15}/></span>Build shopping list</button>
+      </div>
+     </section>
+    </div>
+
+    <div>
+     <section className="panel">
+      <div className="panel-head">
+       <div><div className="panel-title">Expiring soon</div><div className="sub" style={{fontSize:10,marginTop:4}}>Items to use before they go to waste</div></div>
+       <Leaf size={17} color="#527b56"/>
+      </div>
+      {expiringSoon.length===0?<p className="dashboard-empty">No expiring pantry items in the next two weeks.</p>:expiringSoon.map(item=><div className="inventory-row" key={item.id}><span style={{fontWeight:700}}>{item.ingredientName}</span><span className="pill">{expiryLabel(item.expiresOn)}</span></div>)}
+      <button className="link" style={{border:0,background:'none',padding:'12px 0 0'}} onClick={()=>choose('Pantry')}>View pantry →</button>
+     </section>
+
+     <section className="panel">
+      <div className="panel-head">
+       <div><div className="panel-title">Recently added recipes</div><div className="sub" style={{fontSize:10,marginTop:4}}>Your household recipe collection</div></div>
+       <button className="link" style={{border:0,background:'none'}} onClick={()=>choose('Recipes')}>View all</button>
+      </div>
+      {recentRecipes.length===0?<p className="dashboard-empty">Your recipe collection is empty. Add a recipe to start planning.</p>:<div className="recipe-list">{recentRecipes.map(recipe=><button type="button" className="recipe dashboard-recipe-button" key={recipe.id} onClick={()=>router.push(`/recipes/${recipe.id}/edit`)}>
+       {recipe.imageUrl?<Image src={recipe.imageUrl} alt="" width={150} height={120} unoptimized/>:<div className="recipe-thumb-placeholder"><ChefHat size={17}/></div>}
+       <div><div className="recipe-name">{recipe.title}</div><div className="recipe-meta"><Clock3 size={11} style={{display:'inline',verticalAlign:'middle'}}/> {(recipe.prepTimeMinutes??0)+(recipe.cookTimeMinutes??0)} min total</div></div>
+      </button>)}</div>}
+     </section>
+
+     <section className="panel" style={{background:'#eff4eb',borderColor:'#e5ecdf'}}>
+      <div style={{display:'flex',gap:10,alignItems:'center'}}>
+       <div style={{background:'white',padding:9,borderRadius:10,color:'#527b56'}}><Apple size={19}/></div>
+       <div><div className="panel-title" style={{fontSize:13}}>Small steps, better habits.</div><div className="sub" style={{fontSize:10,marginTop:3}}>Plan meals that fit your life and your goals.</div></div>
+      </div>
+     </section>
+    </div>
+   </div>
+  </main>
+
+  <nav className="mobile-nav" aria-label="Mobile navigation">
+   {mobileNav.map(({icon:Icon,name})=><button key={name} onClick={()=>choose(name)}><span><Icon size={17}/>{name}</span></button>)}
+  </nav>
+ </div>;
+}

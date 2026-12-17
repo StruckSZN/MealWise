@@ -43,4 +43,4 @@
 6. Native iOS/Android clients using the shared Supabase backend.
 
 ## Current limitations
-The dashboard meal grid and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. The PWA currently does not support offline synchronization of private user data. CI parses SQL statements but does not execute PL/pgSQL bodies, apply migrations or test live RLS behavior. No production readiness review has been completed.
+The dashboard meal grid and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. The PWA provides static asset caching and an offline fallback only; it does not support offline synchronization of private user data. CI parses SQL statements but does not execute PL/pgSQL bodies, apply migrations or test live RLS behavior. No production readiness review has been completed.
