@@ -10,7 +10,7 @@ export default function manifest(): MetadataRoute.Manifest {
     theme_color: "#f7f8f5",
     icons: [
       { src: "/icons/mealwise-192.png", sizes: "192x192", type: "image/png", purpose: "any" },
-      { src: "/icons/mealwise-512.png", sizes: "512x512", type: "image/png", purpose: "any maskable" }
+      { src: "/icons/mealwise-512.png", sizes: "512x512", type: "image/png", purpose: "maskable" }
     ]
   };
 }
