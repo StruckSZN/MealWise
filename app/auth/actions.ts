@@ -88,3 +88,19 @@ export async function signOutAction(){
   if(supabase)await supabase.auth.signOut();
   redirect("/login");
 }
+
+
+/**
+ * Sign out an account that cannot accept this invite, then return the browser
+ * to the same invitation after the user signs into the invited email.
+ */
+export async function switchAccountForInvitationAction(formData:FormData):Promise<void>{
+  const parsed=z.string().regex(/^[a-f0-9]{64}$/).safeParse(formData.get("token"));
+  if(!parsed.success)redirect("/login");
+
+  const supabase=await createSupabaseServerClient();
+  if(supabase)await supabase.auth.signOut();
+
+  const invitePath=`/invite/${parsed.data}`;
+  redirect(`/login?next=${encodeURIComponent(invitePath)}`);
+}

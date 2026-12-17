@@ -77,3 +77,8 @@
 .generate-week-wrap .form-error,.generate-week-wrap .form-success{max-width:370px;margin:3px 0 0}
 .planner-generator-help{font-size:9px;color:#899287;margin:2px 0 0}
 @media(max-width:680px){.planner-header-actions{width:100%;flex-direction:column;align-items:stretch}.generate-week-wrap{max-width:none;justify-items:stretch}.generate-week-form .primary{width:100%}.planner-header-actions>.secondary-button{text-align:center}}
+
+.invite-signed-in{display:grid;gap:16px}
+.invite-switch{border-top:1px solid var(--line);padding-top:13px}
+.invite-switch p{font-size:10px;color:#818b7f;margin:0 0 9px}
+.invite-switch .secondary-button{width:100%;justify-content:center}
