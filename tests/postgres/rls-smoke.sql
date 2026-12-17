@@ -50,7 +50,6 @@ select set_config('test.alpha_household_id', :'alpha_household_id', false);
 select set_config('test.alpha_recipe_id', :'alpha_recipe_id', false);
 select set_config('test.alpha_list_id', :'alpha_list_id', false);
 
--- Owner can save shared preferences and insert pantry stock.
 select public.save_household_dietary_preferences(
  :'alpha_household_id'::uuid,
  array['Gluten-Free','High-Protein'],
@@ -59,9 +58,6 @@ select public.save_household_dietary_preferences(
 );
 insert into public.pantry_items(household_id,created_by,ingredient_name,quantity,unit,storage_location,expires_on)
 values(:'alpha_household_id'::uuid,auth.uid(),'Greek yogurt',1,'tub','fridge',date '2026-12-19');
-
--- Shopping aggregation scales 2-serving recipe quantities to 4 planned servings,
--- keeps different units separate, preserves manual rows, and is idempotent.
 select public.generate_shopping_list(:'alpha_household_id'::uuid,date '2026-12-14');
 
 do $$
@@ -90,7 +86,6 @@ begin
  end if;
 end $$;
 
--- Create a separate household as a second authenticated user and verify tenant isolation.
 select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222',false);
 select public.create_household('Beta Family') as beta_household_id \gset
 select set_config('test.beta_household_id', :'beta_household_id', false);
@@ -142,7 +137,6 @@ begin
  end;
 end $$;
 
--- The invited email accepts its token and becomes a member of Alpha Family.
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
 select public.accept_household_invitation(:'alpha_invite_token');
 do $$
@@ -167,6 +161,15 @@ begin
  end if;
  if has_table_privilege('anon','public.household_invitations','SELECT') then
   raise exception 'Anonymous role unexpectedly has SELECT access to invitations.';
+ end if;
+ if has_table_privilege('authenticated','public.household_members','INSERT') then
+  raise exception 'Authenticated clients must not insert household memberships directly.';
+ end if;
+ if has_table_privilege('authenticated','public.household_members','UPDATE') then
+  raise exception 'Authenticated clients must not modify membership roles directly.';
+ end if;
+ if has_table_privilege('authenticated','public.household_members','DELETE') then
+  raise exception 'Authenticated clients must not remove memberships directly.';
  end if;
 end $$;
 

@@ -13,6 +13,7 @@ A free, household-first meal planning product for everyday households and fitnes
 - Household onboarding and owner/admin-generated invitation links.
 - Invitation tokens are random, stored only as SHA-256 hashes, expire after seven days, and can be revoked.
 - Invite acceptance requires a signed-in account whose confirmed email matches the invitation.
+- Household membership rows cannot be written directly by authenticated clients; creation and invitation acceptance use checked database procedures.
 - Household-scoped recipe CRUD with structured ingredients and transactional writes.
 - Weekly meal planner backed by PostgreSQL.
 - Pantry CRUD with quantities, units, storage locations and expiration dates.
@@ -40,4 +41,4 @@ npm run dev
 ```
 
 ## Not production-ready yet
-The repository's CI passes isolated PostgreSQL migration and RLS/RPC tests, but no live Supabase project has been configured or independently security-reviewed. Invitation links are currently generated for the owner/admin to share manually; no email delivery provider is connected. The current server actions select the first household membership, so accepting an invitation to a second household is deliberately blocked until household switching is implemented. Nutrition integrations, AI meal generation, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.
+The repository's CI runs migrations and key RLS/RPC tests against isolated PostgreSQL 16. A live Supabase project has not been configured or independently security-reviewed. Invitation links must currently be shared manually; no transactional email provider is connected. The current UI selects a single household membership for requests, so joining a second household is blocked until an active-household switcher is implemented. Nutrition integrations, AI meal generation, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.

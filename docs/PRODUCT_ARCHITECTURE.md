@@ -15,6 +15,7 @@
 ## Implemented
 - Supabase authentication, email confirmation, password recovery and household onboarding.
 - Owner/admin-issued household invitation links, with seven-day expiry, single-use acceptance, revocation, hashed token storage and confirmed-email matching.
+- Household membership is SELECT-only to authenticated clients; membership changes use reviewed SECURITY DEFINER workflows.
 - Household-scoped recipe create/edit/delete and transactional ingredient writes.
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
@@ -27,7 +28,7 @@
 ## Security and product constraints
 1. All household-owned data is protected by membership RLS.
 2. Server actions re-check the signed-in user and household; the client never supplies trusted household identity.
-3. Membership roles and invitation writes are not exposed through ordinary client table operations.
+3. Membership role and ownership changes are not exposed as direct table writes.
 4. Invitation tokens are generated server-side, returned only once, and persisted only as hashes.
 5. Invitation acceptance checks the signed-in account's confirmed email, expiry and token state.
 6. A user cannot join an additional household until the app supports explicit active-household selection.
@@ -46,4 +47,4 @@
 6. Native iOS/Android clients using the shared Supabase backend.
 
 ## Current limitations
-No live Supabase project has been configured in this environment. CI executes migrations and exercises key database/RLS behavior against an isolated PostgreSQL 16 Auth test harness, but a real-project integration review is still required. Invitation links must currently be shared manually. The UI supports one active household per user and blocks joining a second household until household switching is implemented. The PWA provides static asset caching and an offline fallback only; private user data is not synchronized offline. Nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, source licensing and native app delivery remain incomplete.
+No live Supabase project has been configured in this environment. CI executes migrations and exercises key database/RLS behavior against an isolated PostgreSQL 16 Auth test harness, but a real-project integration review is still required. Invitation links must currently be shared manually. The UI supports one household per user and blocks joining a second household until household switching is implemented. The PWA provides static asset caching and an offline fallback only; private user data is not synchronized offline. Nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, source licensing and native-app delivery remain incomplete.
