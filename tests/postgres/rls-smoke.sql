@@ -166,10 +166,10 @@ declare
 begin
  select quantity into v_qty from public.shopping_list_items
   where shopping_list_id=v_list and ingredient_key='chicken breast' and unit_key='lb';
- if v_qty is distinct from 2::numeric then raise exception 'Expected chicken quantity 2 lb, got %',v_qty; end if;
+ if v_qty is distinct from 4::numeric then raise exception 'Expected combined chicken quantity 4 lb, got %',v_qty; end if;
  select quantity into v_qty from public.shopping_list_items
   where shopping_list_id=v_list and ingredient_key='rice' and unit_key='cup';
- if v_qty is distinct from 4::numeric then raise exception 'Expected rice quantity 4 cup, got %',v_qty; end if;
+ if v_qty is distinct from 8::numeric then raise exception 'Expected combined rice quantity 8 cup, got %',v_qty; end if;
  select count(*) into v_count from public.shopping_list_items
   where shopping_list_id=v_list and ingredient_key='tomato';
  if v_count <> 2 then raise exception 'Expected tomato rows to remain separated by unit; got %',v_count; end if;
@@ -177,7 +177,7 @@ begin
   raise exception 'Manually added item was not preserved during regeneration.';
  end if;
  select count(*) into v_count from public.recipes where household_id=v_household;
- if v_count <> 1 then raise exception 'Expected one household recipe, found %',v_count; end if;
+ if v_count <> 3 then raise exception 'Expected three household recipes, found %',v_count; end if;
  if not exists(select 1 from public.household_dietary_preferences where household_id=v_household and 'peanuts'=any(allergens) and 'gluten-free'=any(dietary_patterns)) then
   raise exception 'Household dietary preferences were not normalized and saved.';
  end if;
