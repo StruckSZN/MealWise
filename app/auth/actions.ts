@@ -1,7 +1,9 @@
 "use server";
+
 import {z} from "zod";
 import {redirect} from "next/navigation";
 import {createSupabaseServerClient} from "@/lib/supabase/server";
+import {getSafeReturnPath} from "@/lib/auth/redirect";
 import type {ActionState} from "@/lib/types/actions";
 
 const credentials=z.object({
@@ -15,8 +17,10 @@ export async function signInAction(_state:ActionState,formData:FormData):Promise
   const supabase=await createSupabaseServerClient();
   if(!supabase)return{error:"Supabase is not configured. Add its URL and publishable key to .env.local."};
   const{error}=await supabase.auth.signInWithPassword(parsed.data);
-  if(error)return{error:error.message};
-  redirect("/");
+  if(error)return{error:"We couldn't sign you in with those credentials."};
+
+  const destination=getSafeReturnPath(formData.get("next"),"/");
+  redirect(destination);
 }
 
 export async function signUpAction(_state:ActionState,formData:FormData):Promise<ActionState>{
@@ -32,18 +36,23 @@ export async function signUpAction(_state:ActionState,formData:FormData):Promise
   if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check the information entered."};
   const supabase=await createSupabaseServerClient();
   if(!supabase)return{error:"Supabase is not configured. Add its URL and publishable key to .env.local."};
+
+  const destination=getSafeReturnPath(formData.get("next"),"/onboarding");
   const site=process.env.NEXT_PUBLIC_SITE_URL??"http://localhost:3000";
+  const callback=new URL("/auth/callback",site);
+  callback.searchParams.set("next",destination);
+
   const{data,error}=await supabase.auth.signUp({
     email:parsed.data.email,
     password:parsed.data.password,
     options:{
       data:{display_name:parsed.data.displayName},
-      emailRedirectTo:new URL("/auth/callback",site).toString()
+      emailRedirectTo:callback.toString()
     }
   });
   if(error)return{error:error.message};
-  if(data.session)redirect("/onboarding");
-  return{message:"Account created. Check your email to confirm your address, then sign in."};
+  if(data.session)redirect(destination);
+  return{message:"Account created. Check your email to confirm your address, then continue to your invitation or sign in."};
 }
 
 export async function requestPasswordResetAction(_state:ActionState,formData:FormData):Promise<ActionState>{
