@@ -9,7 +9,7 @@ A free, household-first meal planning product for everyday households and fitnes
 - Expo / React Native planned for native mobile clients
 
 ## Implemented foundation
-- Email/password sign-up, sign-in, sign-out and email confirmation callback.
+- Email/password sign-up, sign-in, sign-out, email confirmation and password reset flows.
 - Household onboarding backed by an atomic PostgreSQL function.
 - Household-scoped recipe library with create, edit, delete and structured ingredient rows.
 - Transactional recipe saves and a database-backed weekly meal planner.
@@ -19,7 +19,7 @@ A free, household-first meal planning product for everyday households and fitnes
 - Live dashboard counts for this week’s planned meals, household recipes, pantry inventory, and unchecked shopping items.
 - PWA manifest, MealWise app icons, static-asset cache and offline fallback page.
 - Service worker deliberately does not cache authenticated HTML, household data or API responses.
-- CI checks for TypeScript, ESLint, PostgreSQL statement syntax and production build.
+- CI checks for TypeScript, ESLint, PostgreSQL statement syntax, live migration execution, key RLS/RPC smoke tests and production build.
 
 ## Product principles
 - Household membership is the collaboration and data-ownership boundary.
@@ -39,4 +39,4 @@ npm run dev
 ```
 
 ## Not production-ready yet
-The dashboard meal grid, expiring pantry list, and recent recipe panel now use household database records. PWA support currently provides an installable shell and a privacy-conscious offline fallback; it does not sync private data offline. SQL CI parses statements but does not execute migration functions or validate database permissions. No live Supabase multi-household/RLS test has been run. Household invitations, nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.
+The dashboard meal grid, expiring pantry list, and recent recipe panel now use household database records. PWA support currently provides an installable shell and a privacy-conscious offline fallback; it does not sync private data offline. CI executes all migrations on PostgreSQL 16 and exercises key RPC and multi-household RLS paths with a minimal Supabase Auth compatibility harness. A separate live Supabase project configuration and production security review are still required. Household invitations, nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.

@@ -1,6 +1,81 @@
 "use server";
-import {z} from "zod";import {redirect} from "next/navigation";import {createSupabaseServerClient} from "@/lib/supabase/server";import type {ActionState} from "@/lib/types/actions";
-const credentials=z.object({email:z.string().trim().email("Enter a valid email address."),password:z.string().min(8,"Password must be at least 8 characters.")});
-export async function signInAction(_state:ActionState,formData:FormData):Promise<ActionState>{const parsed=credentials.safeParse({email:formData.get("email"),password:formData.get("password")});if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check your sign-in details."};const supabase=await createSupabaseServerClient();if(!supabase)return{error:"Supabase is not configured. Add its URL and anon key to .env.local."};const{error}=await supabase.auth.signInWithPassword(parsed.data);if(error)return{error:error.message};redirect("/");}
-export async function signUpAction(_state:ActionState,formData:FormData):Promise<ActionState>{const parsed=z.object({displayName:z.string().trim().min(1).max(80),email:z.string().trim().email(),password:z.string().min(8)}).safeParse({displayName:formData.get("displayName"),email:formData.get("email"),password:formData.get("password")});if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check the information entered."};const supabase=await createSupabaseServerClient();if(!supabase)return{error:"Supabase is not configured. Add its URL and anon key to .env.local."};const site=process.env.NEXT_PUBLIC_SITE_URL??"http://localhost:3000";const{data,error}=await supabase.auth.signUp({email:parsed.data.email,password:parsed.data.password,options:{data:{display_name:parsed.data.displayName},emailRedirectTo:new URL("/auth/callback",site).toString()}});if(error)return{error:error.message};if(data.session)redirect("/onboarding");return{message:"Account created. Check your email to confirm your address, then sign in."};}
-export async function signOutAction(){const supabase=await createSupabaseServerClient();if(supabase)await supabase.auth.signOut();redirect("/login");}
+import {z} from "zod";
+import {redirect} from "next/navigation";
+import {createSupabaseServerClient} from "@/lib/supabase/server";
+import type {ActionState} from "@/lib/types/actions";
+
+const credentials=z.object({
+  email:z.string().trim().email("Enter a valid email address."),
+  password:z.string().min(8,"Password must be at least 8 characters.")
+});
+
+export async function signInAction(_state:ActionState,formData:FormData):Promise<ActionState>{
+  const parsed=credentials.safeParse({email:formData.get("email"),password:formData.get("password")});
+  if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check your sign-in details."};
+  const supabase=await createSupabaseServerClient();
+  if(!supabase)return{error:"Supabase is not configured. Add its URL and publishable key to .env.local."};
+  const{error}=await supabase.auth.signInWithPassword(parsed.data);
+  if(error)return{error:error.message};
+  redirect("/");
+}
+
+export async function signUpAction(_state:ActionState,formData:FormData):Promise<ActionState>{
+  const parsed=z.object({
+    displayName:z.string().trim().min(1).max(80),
+    email:z.string().trim().email(),
+    password:z.string().min(8)
+  }).safeParse({
+    displayName:formData.get("displayName"),
+    email:formData.get("email"),
+    password:formData.get("password")
+  });
+  if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check the information entered."};
+  const supabase=await createSupabaseServerClient();
+  if(!supabase)return{error:"Supabase is not configured. Add its URL and publishable key to .env.local."};
+  const site=process.env.NEXT_PUBLIC_SITE_URL??"http://localhost:3000";
+  const{data,error}=await supabase.auth.signUp({
+    email:parsed.data.email,
+    password:parsed.data.password,
+    options:{
+      data:{display_name:parsed.data.displayName},
+      emailRedirectTo:new URL("/auth/callback",site).toString()
+    }
+  });
+  if(error)return{error:error.message};
+  if(data.session)redirect("/onboarding");
+  return{message:"Account created. Check your email to confirm your address, then sign in."};
+}
+
+export async function requestPasswordResetAction(_state:ActionState,formData:FormData):Promise<ActionState>{
+  const parsed=z.object({email:z.string().trim().email("Enter a valid email address.")}).safeParse({email:formData.get("email")});
+  if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Enter a valid email address."};
+  const supabase=await createSupabaseServerClient();
+  if(!supabase)return{error:"Supabase is not configured. Add its URL and publishable key to .env.local."};
+  const site=process.env.NEXT_PUBLIC_SITE_URL??"http://localhost:3000";
+  const redirectTo=new URL("/auth/callback?next=%2Freset-password",site).toString();
+  const{error}=await supabase.auth.resetPasswordForEmail(parsed.data.email,{redirectTo});
+  if(error)return{error:"We couldn't send a reset email right now. Please try again later."};
+  return{message:"If an account exists for that email, a password-reset link will arrive shortly."};
+}
+
+export async function updatePasswordAction(_state:ActionState,formData:FormData):Promise<ActionState>{
+  const parsed=z.object({
+    password:z.string().min(8,"Use at least 8 characters."),
+    confirmPassword:z.string()
+  }).refine(value=>value.password===value.confirmPassword,{message:"The passwords do not match.",path:["confirmPassword"]})
+    .safeParse({password:formData.get("password"),confirmPassword:formData.get("confirmPassword")});
+  if(!parsed.success)return{error:parsed.error.issues[0]?.message??"Check your new password."};
+  const supabase=await createSupabaseServerClient();
+  if(!supabase)return{error:"Supabase is not configured."};
+  const{data:{user},error:userError}=await supabase.auth.getUser();
+  if(userError||!user)return{error:"Your reset session is missing or expired. Request a new reset email."};
+  const{error}=await supabase.auth.updateUser({password:parsed.data.password});
+  if(error)return{error:error.message};
+  redirect("/");
+}
+
+export async function signOutAction(){
+  const supabase=await createSupabaseServerClient();
+  if(supabase)await supabase.auth.signOut();
+  redirect("/login");
+}

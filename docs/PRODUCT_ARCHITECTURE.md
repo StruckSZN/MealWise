@@ -13,7 +13,7 @@
 - Expo / React Native for native clients when core workflows stabilize.
 
 ## Implemented
-- Supabase authentication and household onboarding.
+- Supabase authentication, password recovery and household onboarding.
 - Household-scoped recipe create/edit/delete and transactional ingredient writes.
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
@@ -22,7 +22,7 @@
 - Live dashboard counts for current-week meals, recipes, pantry inventory and unchecked shopping items.
 - PWA manifest, branded icons, service-worker registration and offline fallback.
 - Service worker caches static same-origin assets only; it does not cache authenticated pages, household data or API responses.
-- CI type-check, ESLint, PostgreSQL statement parser and production build.
+- CI type-check, ESLint, PostgreSQL migration execution, core RPC/RLS smoke tests and production build.
 
 ## Security and product constraints
 1. All household-owned data is protected by membership RLS.

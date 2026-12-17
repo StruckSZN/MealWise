@@ -11,7 +11,7 @@
    - `20261217000106_household_dietary_preferences.sql`
 3. Under Project Settings → API, copy the Project URL and the publishable key. The legacy anon key is accepted by the app as a fallback.
 4. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
-5. Under Authentication → URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` to allowed redirects. Add your production domain before deployment.
+5. Under Authentication → URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/callback?next=/reset-password` to allowed redirects. Add your production domain before deployment.
 6. Enable email/password under Authentication → Providers → Email. Configure verified SMTP for production.
 7. Run `npm install` and `npm run dev`.
 
