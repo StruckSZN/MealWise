@@ -18,6 +18,8 @@
 - Household membership is SELECT-only to authenticated clients; membership changes use reviewed SECURITY DEFINER workflows.
 - Household-scoped recipe create/edit/delete and transactional ingredient writes.
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
+- Rules-based weekly fill for open meal slots; selected dietary tags are required, recorded ingredients are checked against exclusions, repeats are delayed, and existing meals are preserved.
+- The database rechecks recipe compatibility and commits generated slots atomically.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
 - Weekly shopping lists, manual additions, checked state and recipe-derived quantities scaled by planned servings.
 - Household-wide dietary patterns, allergy exclusions and disliked ingredients, with owner/admin-only editing.
@@ -32,8 +34,8 @@
 4. Invitation tokens are generated server-side, returned only once, and persisted only as hashes.
 5. Invitation acceptance checks the signed-in account's confirmed email, expiry and token state.
 6. A user cannot join an additional household until the app supports explicit active-household selection.
-7. Allergies are hard exclusions; AI must never override them.
-8. Nutrition values are labeled estimates unless quantities and trusted data support accuracy.
+7. Recipe eligibility requires all selected dietary tags and rejects matching ingredient exclusions, but text matching is not a guarantee of allergen safety.
+8. AI must never override allergy exclusions; nutrition values are labeled estimates unless quantities and trusted data support accuracy.
 9. Grocery calculations are deterministic; no unsupported unit conversions.
 10. Never expose service-role credentials in browser code or source control.
 11. Offline caching excludes private data by design.
@@ -42,9 +44,9 @@
 1. Add active-household selection and membership management, including leave/remove flows.
 2. Integrate a transactional email provider for invitation delivery and email verification.
 3. Add individual nutrition targets and a trusted nutrition data provider.
-4. Add AI-assisted plans with server-side allergy/exclusion validation and user review.
+4. Add AI-assisted plan suggestions with server-side rule validation and user review.
 5. Production release: accessibility, security review, monitoring, backups, privacy/terms and recipe licensing.
 6. Native iOS/Android clients using the shared Supabase backend.
 
 ## Current limitations
-No live Supabase project has been configured in this environment. CI executes migrations and exercises key database/RLS behavior against an isolated PostgreSQL 16 Auth test harness, but a real-project integration review is still required. Invitation links must currently be shared manually. The UI supports one household per user and blocks joining a second household until household switching is implemented. The PWA provides static asset caching and an offline fallback only; private user data is not synchronized offline. Nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, source licensing and native-app delivery remain incomplete.
+No live Supabase project has been configured in this environment. CI executes migrations and exercises key database/RLS behavior against an isolated PostgreSQL 16 Auth test harness, but a real-project integration review is still required. Invitation links must currently be shared manually. The UI supports one household per user and blocks joining a second household until household switching is implemented. The PWA provides static asset caching and an offline fallback only; private user data is not synchronized offline. Text-based ingredient matching may miss synonyms, hidden ingredients and cross-contact. No nutrition provider or LLM meal generation is configured; production monitoring, backups, legal/privacy policies, recipe licensing and native app delivery remain incomplete.

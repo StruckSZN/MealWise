@@ -27,10 +27,12 @@ function normalizePlannerText(value: string) {
 }
 
 function containsExcludedPhrase(ingredient: string, exclusion: string) {
- const normalizedIngredient = normalizePlannerText(ingredient);
+ const normalizedIngredient = ` ${normalizePlannerText(ingredient)} `;
  const normalizedExclusion = normalizePlannerText(exclusion);
- return normalizedExclusion.length > 0 &&
-  ` ${normalizedIngredient} `.includes(` ${normalizedExclusion} `);
+ if (normalizedExclusion.length === 0) return false;
+ const singular = normalizedExclusion.replace(/s$/, "");
+ const plural = normalizedExclusion.endsWith("s") ? normalizedExclusion : normalizedExclusion + "s";
+ return [normalizedExclusion, singular, plural].some((phrase) => normalizedIngredient.includes(` ${phrase} `));
 }
 
 function stablePlannerHash(value: string) {

@@ -94,7 +94,7 @@ select public.fill_open_meal_slots(
 ) as existing_slot_count \gset
 select set_config('test.existing_slot_count', :'existing_slot_count', false);
 
-do $
+do $$
 declare
  v_household uuid:=current_setting('test.alpha_household_id')::uuid;
  v_list uuid:=current_setting('test.alpha_list_id')::uuid;
@@ -121,7 +121,7 @@ begin
 end $;
 
 -- A recipe containing a saved allergen is rejected by both manual planning and atomic fill.
-do $
+do $$
 declare
  v_household uuid:=current_setting('test.alpha_household_id')::uuid;
  v_unsafe uuid:=current_setting('test.unsafe_recipe_id')::uuid;

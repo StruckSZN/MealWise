@@ -11,6 +11,7 @@
    - `20261217000106_household_dietary_preferences.sql`
    - `20261217000107_household_invitations.sql`
    - `20261217000108_restrict_membership_dml.sql`
+   - `20261217000109_meal_plan_generator.sql`
 3. Under Project Settings → API, copy the Project URL and the publishable key. The legacy anon key is accepted by the app as a fallback.
 4. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 5. Under Authentication → URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback` and `http://localhost:3000/auth/callback?next=/reset-password` to allowed redirects. Add your production domain before deployment.
@@ -25,12 +26,20 @@
 - The application currently supports one household membership per user in its UI flows. Joining an additional household is rejected until household switching is implemented.
 - Invitation links are not emailed automatically yet; a transactional email provider must be selected and integrated before treating invites as a polished production workflow.
 
+## Meal generation
+- The planner's **Fill open slots** action is deterministic and only fills empty breakfast, lunch and dinner slots.
+- It requires every selected household dietary tag to be present on the recipe.
+- It checks ingredient text for saved allergens and disliked ingredients; simple singular/plural variants are matched.
+- Existing meals are never overwritten, repeats are delayed until eligible recipes are exhausted, and the database inserts the batch atomically.
+- Recipe ingredient wording cannot prove allergen safety. The matcher does not identify synonyms, hidden ingredients, substitutions, label warnings or cross-contact. Users must review the recipe and product labels.
+
 ## Security notes
 - Supabase publishable keys are designed for client application use; database RLS must remain enabled.
 - Never put a service-role/secret key in a `NEXT_PUBLIC_*` variable, commit it, or send it in chat.
 - `create_household` creates the household and owner membership atomically.
 - `save_recipe` writes a recipe and its ingredient rows in one transaction.
-- `set_meal_plan_item` checks household membership, Monday-based week boundaries, slot type and recipe/household consistency.
+- `set_meal_plan_item` checks household membership, Monday-based week boundaries, slot type, recipe/household consistency and the current stored dietary exclusions.
+- `fill_open_meal_slots` revalidates every candidate and writes the generated batch in one transaction.
 - Pantry data is protected by household membership RLS; CRUD actions scope queries to the signed-in user's household.
 - Household dietary preferences are shared with members; only owners/admins may edit them. Allergy exclusions are separate from disliked ingredients.
 - Shopping lists are household/week scoped. Generation scales quantities by servings, groups only matching normalized ingredients and units, preserves manual entries and checked states, and avoids unit conversions. Writes use security-checked RPCs.
