@@ -187,6 +187,17 @@ select set_config('request.jwt.claim.sub','22222222-2222-4222-8222-222222222222'
 select public.create_household('Beta Family') as beta_household_id \gset
 select set_config('test.beta_household_id', :'beta_household_id', false);
 
+-- The database must reject a second household even if a client calls the RPC directly.
+do $
+begin
+ begin
+  perform public.create_household('Beta Second Household');
+  raise exception 'Expected a second household creation to be rejected.';
+ exception when raise_exception then
+  if sqlerrm not like 'This account already belongs to a household%' then raise; end if;
+ end;
+end $;
+
 do $$
 declare
  v_alpha uuid := current_setting('test.alpha_household_id')::uuid;
@@ -236,7 +247,16 @@ end $$;
 
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
 select public.accept_household_invitation(:'alpha_invite_token');
-do $$
+do $
+begin
+ begin
+  perform public.create_household('Alpha Member Second Household');
+  raise exception 'Expected an invited member to be blocked from creating another household.';
+ exception when raise_exception then
+  if sqlerrm not like 'This account already belongs to a household%' then raise; end if;
+ end;
+end $;
+do $
 declare v_alpha uuid:=current_setting('test.alpha_household_id')::uuid;
 begin
  if not exists(select 1 from public.household_members where household_id=v_alpha and user_id=auth.uid() and role='member') then
