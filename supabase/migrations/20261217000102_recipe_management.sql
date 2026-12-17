@@ -72,7 +72,7 @@ begin
    v_quantity_text:=nullif(trim(coalesce(v_ingredient->>'quantity','')),'');
    v_quantity:=null;
    if v_quantity_text is not null then
-     if v_quantity_text !~ '^\\d+(\\.\\d{1,3})?$' then raise exception 'Ingredient quantity is invalid.'; end if;
+     if v_quantity_text !~ '^[0-9]+([.][0-9]{1,3})?$' then raise exception 'Ingredient quantity is invalid.'; end if;
      v_quantity:=v_quantity_text::numeric;
      if v_quantity < 0 then raise exception 'Ingredient quantity cannot be negative.'; end if;
    end if;
