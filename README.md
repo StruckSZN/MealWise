@@ -1,6 +1,6 @@
 # MealWise v2
 
-A free, household-first meal planning product for everyday households and fitness/nutrition-focused users. Responsive web and installable PWA first; native iOS and Android clients are planned after the core workflows stabilize.
+A free, household-first meal planning product for everyday households and fitness/nutrition-focused users. Responsive web application first; installable PWA and native iOS/Android clients are planned as later delivery targets.
 
 ## Stack
 - Next.js App Router, React, TypeScript
@@ -15,8 +15,8 @@ A free, household-first meal planning product for everyday households and fitnes
 - Transactional recipe saves and a database-backed weekly meal planner.
 - Household pantry CRUD with quantities, units, storage locations and expiration dates.
 - Weekly shopping lists with manual items, purchase check-offs, and ingredient aggregation from planned recipes using serving-scaled quantities.
-- Row Level Security for profiles, households, recipes, ingredients, meal plans, pantry and household membership.
-- CI checks for TypeScript, ESLint and production build.
+- Row Level Security for profiles, households, recipes, ingredients, meal plans, pantry, shopping lists and household membership.
+- CI checks for TypeScript, ESLint, PostgreSQL statement syntax and production build.
 
 ## Product principles
 - Household membership is the collaboration and data-ownership boundary.
@@ -36,4 +36,4 @@ npm run dev
 ```
 
 ## Not production-ready yet
-The dashboard summary and recipe preview cards still use sample data. No live Supabase/RLS integration test has been run. Shopping-list generation, household invitations, dietary profiles, nutrition integrations, AI meal planning, monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.
+The dashboard summary and recipe preview cards still use sample data. SQL CI parses statements but does not execute migration functions or validate database permissions. No live Supabase multi-household/RLS test has been run. Household invitations, dietary profiles, nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, recipe licensing, PWA offline support and native-app delivery remain future milestones.

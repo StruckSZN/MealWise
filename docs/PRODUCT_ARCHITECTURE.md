@@ -3,12 +3,12 @@
 ## Product decisions
 - Audience: general households and fitness/nutrition-focused users.
 - Launch model: free; no payment gates or subscription entitlements in v1.
-- Platforms: responsive web and installable PWA first; native iOS/Android clients later.
+- Delivery: responsive web application first; installable PWA and native iOS/Android clients later.
 - Household is the collaboration and data-ownership boundary.
 
 ## Stack
 - Next.js App Router, React, TypeScript.
-- Tailwind CSS and accessible UI primitives.
+- Tailwind CSS and accessible component primitives.
 - Supabase Auth, PostgreSQL, Storage and Row Level Security.
 - Expo / React Native for native clients when core workflows stabilize.
 
@@ -17,8 +17,8 @@
 - Household-scoped recipe create/edit/delete and transactional ingredient writes.
 - Weekly meal planner backed by PostgreSQL, with a validated server RPC.
 - Household pantry CRUD with stock quantity, unit, location and expiry date.
-- Weekly shopping lists with manual additions and recipe-derived ingredient aggregation; quantities are scaled by planned servings and units are never silently converted.
-- CI for TypeScript, ESLint and production build.
+- Weekly shopping lists, manual additions, checked state and recipe-derived quantities scaled by planned servings.
+- CI type-check, ESLint, PostgreSQL statement parser and production build.
 
 ## Security and product constraints
 1. All household-owned data is protected by membership RLS.
@@ -26,14 +26,16 @@
 3. Membership roles and invitations are not writable through ordinary client table operations.
 4. Allergies are hard exclusions; AI must never override them.
 5. Nutrition values are labeled estimates unless quantities and trusted data support accuracy.
-6. Grocery calculations are deterministic; never guess unsafe unit conversions.
+6. Grocery calculations are deterministic; no unsupported unit conversions.
 7. Never expose service-role credentials in browser code or source control.
 
 ## Next milestones
-1. Add household invitations and member management.
-2. Add dietary profiles, allergy handling and nutrition provider integration.
-3. Add AI-assisted plans with server-side constraint validation and user review.
-4. Production release: accessibility, security review, monitoring, backups, privacy/terms, recipe licensing and native-app planning.
+1. Apply migrations to a real Supabase project and test RLS with two independent users/households.
+2. Add household invitations and member management.
+3. Add dietary profiles, allergy handling and nutrition provider integration.
+4. Add AI-assisted plans with server-side constraint validation and user review.
+5. Complete PWA icons, offline behavior and eventual native-app delivery.
+6. Production release: accessibility, security review, monitoring, backups, privacy/terms and recipe licensing.
 
 ## Current limitations
-The dashboard summary and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. No live multi-household RLS test or production readiness review has been completed.
+The dashboard summary and recipe suggestions remain sample data. Supabase credentials and ordered migrations are required for live account and database behavior. CI parses SQL statements but does not execute PL/pgSQL bodies, apply migrations or test live RLS behavior. No production readiness review has been completed.
