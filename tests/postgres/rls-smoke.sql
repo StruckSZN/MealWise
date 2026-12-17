@@ -1,10 +1,10 @@
 \set ON_ERROR_STOP on
 
 -- Seed Auth users as the database owner. The profile trigger should create profiles.
-insert into auth.users(id,email,raw_user_meta_data) values
- ('11111111-1111-4111-8111-111111111111','alpha-owner@mealwise.test','{"display_name":"Alpha Owner"}'::jsonb),
- ('22222222-2222-4222-8222-222222222222','beta-owner@mealwise.test','{"display_name":"Beta Owner"}'::jsonb),
- ('33333333-3333-4333-8333-333333333333','alpha-member@mealwise.test','{"display_name":"Alpha Member"}'::jsonb);
+insert into auth.users(id,email,email_confirmed_at,raw_user_meta_data) values
+ ('11111111-1111-4111-8111-111111111111','alpha-owner@mealwise.test',now(),'{"display_name":"Alpha Owner"}'::jsonb),
+ ('22222222-2222-4222-8222-222222222222','beta-owner@mealwise.test',now(),'{"display_name":"Beta Owner"}'::jsonb),
+ ('33333333-3333-4333-8333-333333333333','alpha-member@mealwise.test',now(),'{"display_name":"Alpha Member"}'::jsonb);
 
 set role authenticated;
 select set_config('request.jwt.claim.sub','11111111-1111-4111-8111-111111111111',false);

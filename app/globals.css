@@ -47,3 +47,23 @@
 .dashboard-recipe-button{width:100%;padding:0;border:0;background:transparent;text-align:left;color:inherit;cursor:pointer}
 .dashboard-recipe-button:hover .recipe-name{color:#527856}
 .recipe-thumb-placeholder{width:48px;height:42px;border-radius:7px;display:grid;place-items:center;flex:0 0 auto;background:#edf3eb;color:#779078}
+
+
+/* Household invitations */
+.household-invitations{margin-bottom:16px}
+.invitation-form{display:grid;gap:8px}
+.invitation-form>label{font-size:11px;font-weight:750;color:#52604f}
+.invitation-input-row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:9px}
+.invitation-input-row input,.invite-link-box input{min-width:0;width:100%;border:1px solid #dfe5dc;border-radius:8px;padding:11px 12px;background:#fff;color:#263127;font:inherit;font-size:12px}
+.invitation-input-row input:focus,.invite-link-box input:focus{outline:2px solid #dceadd;border-color:#779679}
+.invite-link-box{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px;margin-top:7px;padding:10px;background:#f4f7f1;border:1px solid #e6ede2;border-radius:9px}
+.invitation-list{margin-top:22px}
+.invitation-list h3{font-size:12px;margin:0 0 8px}
+.invitation-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:11px 0;border-top:1px solid #eff1ec}
+.invitation-row>div{display:grid;gap:4px;min-width:0}
+.invitation-row strong{font-size:11px;color:#465342;overflow-wrap:anywhere}
+.invitation-row span{font-size:9px;color:#8a9387}
+.text-danger{border:0;background:transparent;color:#9a4b45;font-size:10px;font-weight:750;padding:7px;white-space:nowrap}
+.invite-auth-links{display:flex;gap:9px;align-items:center}
+.invite-auth-links>*{flex:1;justify-content:center;text-align:center}
+@media(max-width:560px){.invitation-input-row,.invite-link-box{grid-template-columns:1fr}.invitation-input-row .primary{width:100%}.invitation-row{align-items:flex-start}}
