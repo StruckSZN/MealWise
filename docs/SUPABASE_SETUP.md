@@ -21,8 +21,8 @@
 - `create_household` creates the household and owner membership atomically.
 - `save_recipe` writes a recipe and its ingredient rows in one transaction.
 - `set_meal_plan_item` checks household membership, Monday-based week boundaries, slot type and recipe/household consistency.
-- Pantry data is protected by household membership RLS; all CRUD actions also scope queries to the active household.
+- Pantry data is protected by household membership RLS; all CRUD actions scope queries to the active household.
 - Household dietary preferences are shared with members; only owners/admins may edit them. Allergy exclusions are stored separately from disliked ingredients.
-- Shopping lists are household/week scoped. Recipe generation scales quantities by servings, groups only identical normalized ingredients and units, preserves manually added rows and checked states, and avoids unit conversions. List writes use security-checked RPCs.
-- Membership role changes and invitations require a separate controlled workflow.
-- Email delivery, production redirects, backups, and an independent RLS/security review remain launch requirements.
+- Shopping lists are household/week scoped. Generation scales quantities by servings, groups only matching normalized ingredients and units, preserves manual entries and checked states, and avoids unit conversions. Writes use security-checked RPCs.
+- CI applies every migration to PostgreSQL 16 with a minimal Auth compatibility harness and exercises key RPCs and cross-household RLS boundaries. This is a strong regression test, but it does not replace validation against a real Supabase project.
+- Email delivery, production redirects, backups, and an independent security review remain launch requirements.
