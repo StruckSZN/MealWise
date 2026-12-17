@@ -94,7 +94,7 @@ select public.fill_open_meal_slots(
 ) as existing_slot_count \gset
 select set_config('test.existing_slot_count', :'existing_slot_count', false);
 
-do $$
+do $$$
 declare
  v_household uuid:=current_setting('test.alpha_household_id')::uuid;
  v_list uuid:=current_setting('test.alpha_list_id')::uuid;
@@ -121,7 +121,7 @@ begin
 end $$;
 
 -- A recipe containing a saved allergen is rejected by both manual planning and atomic fill.
-do $$
+do $$$
 declare
  v_household uuid:=current_setting('test.alpha_household_id')::uuid;
  v_unsafe uuid:=current_setting('test.unsafe_recipe_id')::uuid;
@@ -157,7 +157,7 @@ insert into public.pantry_items(household_id,created_by,ingredient_name,quantity
 values(:'alpha_household_id'::uuid,auth.uid(),'Greek yogurt',1,'tub','fridge',date '2026-12-19');
 select public.generate_shopping_list(:'alpha_household_id'::uuid,date '2026-12-14');
 
-do $$
+do $$$
 declare
  v_household uuid := current_setting('test.alpha_household_id')::uuid;
  v_list uuid := current_setting('test.alpha_list_id')::uuid;
@@ -188,7 +188,7 @@ select public.create_household('Beta Family') as beta_household_id \gset
 select set_config('test.beta_household_id', :'beta_household_id', false);
 
 -- The database must reject a second household even if a client calls the RPC directly.
-do $$
+do $$$
 begin
  begin
   perform public.create_household('Beta Second Household');
@@ -198,7 +198,7 @@ begin
  end;
 end $$;
 
-do $$
+do $$$
 declare
  v_alpha uuid := current_setting('test.alpha_household_id')::uuid;
  v_beta uuid := current_setting('test.beta_household_id')::uuid;
@@ -247,7 +247,7 @@ end $$;
 
 select set_config('request.jwt.claim.sub','33333333-3333-4333-8333-333333333333',false);
 select public.accept_household_invitation(:'alpha_invite_token');
-do $
+do $$
 begin
  begin
   perform public.create_household('Alpha Member Second Household');
@@ -255,8 +255,8 @@ begin
  exception when raise_exception then
   if sqlerrm not like 'This account already belongs to a household%' then raise; end if;
  end;
-end $;
-do $
+end $$;
+do $$
 declare v_alpha uuid:=current_setting('test.alpha_household_id')::uuid;
 begin
  if not exists(select 1 from public.household_members where household_id=v_alpha and user_id=auth.uid() and role='member') then
@@ -268,7 +268,7 @@ begin
 end $$;
 
 reset role;
-do $$
+do $$$
 begin
  if has_table_privilege('anon','public.recipes','SELECT') then
   raise exception 'Anonymous role unexpectedly has SELECT access to recipes.';
