@@ -82,3 +82,20 @@
 .invite-switch{border-top:1px solid var(--line);padding-top:13px}
 .invite-switch p{font-size:10px;color:#818b7f;margin:0 0 9px}
 .invite-switch .secondary-button{width:100%;justify-content:center}
+
+
+/* Persistent return-to-overview control on workspace pages */
+.app-home-button{
+ position:fixed;right:24px;bottom:24px;z-index:40;
+ display:inline-flex;align-items:center;gap:9px;
+ padding:12px 16px;border:1px solid rgba(255,255,255,.18);
+ border-radius:999px;background:#527856;color:#fff;
+ box-shadow:0 7px 22px rgba(34,54,35,.2);
+ font-size:12px;font-weight:750;text-decoration:none;
+ transition:background .15s ease,transform .15s ease,box-shadow .15s ease
+}
+.app-home-button:hover{background:#3f6244;transform:translateY(-1px);box-shadow:0 9px 25px rgba(34,54,35,.24)}
+.app-home-button:focus-visible{outline:3px solid #b8cfb3;outline-offset:3px}
+@media(max-width:650px){
+ .app-home-button{right:14px;bottom:16px;padding:11px 14px;font-size:11px}
+}
