@@ -56,6 +56,103 @@ select public.save_household_dietary_preferences(
  array['Peanuts','Wheat'],
  array['Olives']
 );
+
+-- Recipe candidates include one compatible recipe and one with a recorded allergen.
+select public.save_recipe(
+ null, :'alpha_household_id'::uuid, 'Gluten-free chicken bowl', 'Compatible test recipe.',
+ null, null, 10, 15, 2, 'Cook chicken and serve with rice.',
+ array['gluten-free','high-protein']::text[],
+ '[{"name":"Chicken breast","quantity":"1","unit":"lb"},{"name":"Rice","quantity":"2","unit":"cup"}]'::jsonb
+) as safe_recipe_id \gset
+select public.save_recipe(
+ null, :'alpha_household_id'::uuid, 'Peanut noodle bowl', 'Incompatible test recipe.',
+ null, null, 10, 15, 2, 'Cook noodles and stir through peanut butter.',
+ array['gluten-free','high-protein']::text[],
+ '[{"name":"Rice noodles","quantity":"200","unit":"g"},{"name":"Peanut butter","quantity":"2","unit":"tbsp"}]'::jsonb
+) as unsafe_recipe_id \gset
+select set_config('test.safe_recipe_id', :'safe_recipe_id', false);
+select set_config('test.unsafe_recipe_id', :'unsafe_recipe_id', false);
+
+-- Fill two open slots in one transaction; the compatible recipe must pass.
+select public.fill_open_meal_slots(
+ :'alpha_household_id'::uuid,
+ date '2026-12-14',
+ jsonb_build_array(
+  jsonb_build_object('planned_for','2026-12-15','meal_type','breakfast','recipe_id',:'safe_recipe_id','servings',2),
+  jsonb_build_object('planned_for','2026-12-16','meal_type','lunch','recipe_id',:'safe_recipe_id','servings',2)
+ )
+) as generated_count \gset
+select set_config('test.generated_count', :'generated_count', false);
+
+-- Existing meal slots are not overwritten by the generator.
+select public.fill_open_meal_slots(
+ :'alpha_household_id'::uuid,
+ date '2026-12-14',
+ jsonb_build_array(
+  jsonb_build_object('planned_for','2026-12-14','meal_type','dinner','recipe_id',:'safe_recipe_id','servings',2)
+ )
+) as existing_slot_count \gset
+select set_config('test.existing_slot_count', :'existing_slot_count', false);
+
+do $
+declare
+ v_household uuid:=current_setting('test.alpha_household_id')::uuid;
+ v_list uuid:=current_setting('test.alpha_list_id')::uuid;
+ v_count integer;
+ v_recipe uuid;
+begin
+ if current_setting('test.generated_count')::integer<>2 then
+  raise exception 'Expected generator to fill two open slots.';
+ end if;
+ if current_setting('test.existing_slot_count')::integer<>0 then
+  raise exception 'Generator must not overwrite a populated slot.';
+ end if;
+ select recipe_id into v_recipe from public.meal_plan_items mpi
+ join public.meal_plans mp on mp.id=mpi.meal_plan_id
+ where mp.household_id=v_household and mpi.planned_for=date '2026-12-14' and mpi.meal_type='dinner';
+ if v_recipe is distinct from current_setting('test.alpha_recipe_id')::uuid then
+  raise exception 'Generator overwrote an existing meal.';
+ end if;
+ select count(*) into v_count from public.meal_plan_items mpi
+ join public.meal_plans mp on mp.id=mpi.meal_plan_id
+ where mp.household_id=v_household and mpi.planned_for in (date '2026-12-15',date '2026-12-16')
+  and mpi.recipe_id=current_setting('test.safe_recipe_id')::uuid;
+ if v_count<>2 then raise exception 'Generated safe recipe slots are missing.'; end if;
+end $;
+
+-- A recipe containing a saved allergen is rejected by both manual planning and atomic fill.
+do $
+declare
+ v_household uuid:=current_setting('test.alpha_household_id')::uuid;
+ v_unsafe uuid:=current_setting('test.unsafe_recipe_id')::uuid;
+ v_safe uuid:=current_setting('test.safe_recipe_id')::uuid;
+begin
+ begin
+  perform public.set_meal_plan_item(v_household,date '2026-12-14',date '2026-12-17','dinner',v_unsafe,2);
+  raise exception 'Expected manual meal assignment to reject a recipe with a saved allergen.';
+ exception when raise_exception then
+  if sqlerrm not like 'Recipe conflicts with household dietary rules%' then raise; end if;
+ end;
+
+ begin
+  perform public.fill_open_meal_slots(
+   v_household,date '2026-12-14',
+   jsonb_build_array(
+    jsonb_build_object('planned_for','2026-12-17','meal_type','breakfast','recipe_id',v_safe,'servings',2),
+    jsonb_build_object('planned_for','2026-12-17','meal_type','lunch','recipe_id',v_unsafe,'servings',2)
+   )
+  );
+  raise exception 'Expected atomic fill to reject an incompatible recipe.';
+ exception when raise_exception then
+  if sqlerrm not like 'Recipe conflicts with household dietary rules%' then raise; end if;
+ end;
+
+ if exists(select 1 from public.meal_plan_items mpi join public.meal_plans mp on mp.id=mpi.meal_plan_id
+   where mp.household_id=v_household and mpi.planned_for=date '2026-12-17'
+    and mpi.meal_type in ('breakfast','lunch')) then
+  raise exception 'Atomic fill left partial entries after rejecting an incompatible recipe.';
+ end if;
+end $;
 insert into public.pantry_items(household_id,created_by,ingredient_name,quantity,unit,storage_location,expires_on)
 values(:'alpha_household_id'::uuid,auth.uid(),'Greek yogurt',1,'tub','fridge',date '2026-12-19');
 select public.generate_shopping_list(:'alpha_household_id'::uuid,date '2026-12-14');
