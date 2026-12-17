@@ -22,6 +22,7 @@ export async function saveRecipeAction(_state:ActionState,formData:FormData):Pro
  revalidatePath("/");revalidatePath("/recipes");redirect("/recipes");
 }
 export async function deleteRecipeAction(recipeId:string,_formData:FormData):Promise<void>{
+ void _formData;
  if(!z.string().uuid().safeParse(recipeId).success)throw new Error("Invalid recipe reference.");
  const supabase=await createSupabaseServerClient();if(!supabase)redirect("/login");
  const{data:{user}}=await supabase.auth.getUser();if(!user)redirect("/login");
