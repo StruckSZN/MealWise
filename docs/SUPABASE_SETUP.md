@@ -12,6 +12,7 @@
    - `20261217000107_household_invitations.sql`
    - `20261217000108_restrict_membership_dml.sql`
    - `20261217000109_meal_plan_generator.sql`
+   - `20261217000110_enforce_single_household.sql`
 3. Under Project Settings → API, copy the Project URL and the publishable key. The legacy anon key is accepted by the app as a fallback.
 4. Copy `.env.example` to `.env.local` and set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`, and `NEXT_PUBLIC_SITE_URL=http://localhost:3000`.
 5. Under Authentication → URL Configuration, set the Site URL to `http://localhost:3000` and add `http://localhost:3000/auth/callback**` to allowed redirects. The wildcard is needed because sign-up confirmation can return to a pending household invitation. Add the matching callback wildcard for your production domain too. Add your production domain before deployment.
