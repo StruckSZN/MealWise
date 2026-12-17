@@ -1,4 +1,4 @@
--- Defense in depth: anon has no access to application tables.
+-- Lock down default table grants, then grant only the operations required by v1.
 revoke all on table
   public.profiles,
   public.households,
@@ -7,7 +7,7 @@ revoke all on table
   public.recipe_ingredients,
   public.meal_plans,
   public.meal_plan_items
-from anon, public;
+from anon, authenticated, public;
 
 grant select, update on public.profiles to authenticated;
 grant select, update, delete on public.households to authenticated;

@@ -1,2 +1,2 @@
-export function getSupabasePublicEnv(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const anonKey=process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;return url&&anonKey?{url,anonKey}:null;}
+export function getSupabasePublicEnv(){const url=process.env.NEXT_PUBLIC_SUPABASE_URL;const key=process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY??process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;return url&&key?{url,anonKey:key}:null;}
 export function isSupabaseConfigured(){return getSupabasePublicEnv()!==null;}
