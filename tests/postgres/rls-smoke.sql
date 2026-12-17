@@ -188,7 +188,7 @@ select public.create_household('Beta Family') as beta_household_id \gset
 select set_config('test.beta_household_id', :'beta_household_id', false);
 
 -- The database must reject a second household even if a client calls the RPC directly.
-do $
+do $$
 begin
  begin
   perform public.create_household('Beta Second Household');
@@ -196,7 +196,7 @@ begin
  exception when raise_exception then
   if sqlerrm not like 'This account already belongs to a household%' then raise; end if;
  end;
-end $;
+end $$;
 
 do $$
 declare
