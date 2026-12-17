@@ -118,7 +118,7 @@ begin
  where mp.household_id=v_household and mpi.planned_for in (date '2026-12-15',date '2026-12-16')
   and mpi.recipe_id=current_setting('test.safe_recipe_id')::uuid;
  if v_count<>2 then raise exception 'Generated safe recipe slots are missing.'; end if;
-end $;
+end $$;
 
 -- A recipe containing a saved allergen is rejected by both manual planning and atomic fill.
 do $$
@@ -152,7 +152,7 @@ begin
     and mpi.meal_type in ('breakfast','lunch')) then
   raise exception 'Atomic fill left partial entries after rejecting an incompatible recipe.';
  end if;
-end $;
+end $$;
 insert into public.pantry_items(household_id,created_by,ingredient_name,quantity,unit,storage_location,expires_on)
 values(:'alpha_household_id'::uuid,auth.uid(),'Greek yogurt',1,'tub','fridge',date '2026-12-19');
 select public.generate_shopping_list(:'alpha_household_id'::uuid,date '2026-12-14');
