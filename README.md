@@ -1,6 +1,6 @@
 # MealWise v2
 
-A free, household-first meal planning product for everyday households and fitness/nutrition-focused users. Responsive web application first; installable PWA and native iOS/Android clients are planned as later delivery targets.
+A free, household-first meal planning product for everyday households and fitness/nutrition-focused users. Responsive web application first, with an installable PWA shell; native iOS/Android clients are planned after the core workflows stabilize.
 
 ## Stack
 - Next.js App Router, React, TypeScript
@@ -17,7 +17,8 @@ A free, household-first meal planning product for everyday households and fitnes
 - Weekly shopping lists with manual items, purchase check-offs, and ingredient aggregation from planned recipes using serving-scaled quantities.
 - Household-wide dietary patterns, allergy exclusions, and disliked ingredients with owner/admin edit permissions.
 - Live dashboard counts for this week’s planned meals, household recipes, pantry inventory, and unchecked shopping items.
-- Row Level Security for profiles, households, recipes, ingredients, meal plans, pantry, shopping lists and household membership.
+- PWA manifest, MealWise app icons, static-asset cache and offline fallback page.
+- Service worker deliberately does not cache authenticated HTML, household data or API responses.
 - CI checks for TypeScript, ESLint, PostgreSQL statement syntax and production build.
 
 ## Product principles
@@ -38,4 +39,4 @@ npm run dev
 ```
 
 ## Not production-ready yet
-The dashboard summary and recipe preview cards still use sample data. SQL CI parses statements but does not execute migration functions or validate database permissions. No live Supabase multi-household/RLS test has been run. Household invitations, dietary profiles, nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, recipe licensing, PWA offline support and native-app delivery remain future milestones.
+The dashboard meal grid and recipe preview cards still use sample data. PWA support currently provides an installable shell and a privacy-conscious offline fallback; it does not sync private data offline. SQL CI parses statements but does not execute migration functions or validate database permissions. No live Supabase multi-household/RLS test has been run. Household invitations, nutrition integrations, AI meal planning, production monitoring, backups, legal/privacy policies, recipe licensing and native-app delivery remain future milestones.
